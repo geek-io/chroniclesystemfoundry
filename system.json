@@ -5,7 +5,7 @@
   "version": "14.0.2",
   "compatibility": {
     "minimum": "13.346",
-    "verified": "14.368"
+    "verified": "14.369"
   },
   "authors": [
     {
@@ -581,8 +581,8 @@
     "units": "ft"
   },
   "url": "https://github.com/geek-io/chroniclesystemfoundry",
-  "manifest": "https://raw.githubusercontent.com/geek-io/chroniclesystemfoundry/master/system.json",
-  "download": "https://raw.githubusercontent.com/geek-io/chroniclesystemfoundry/master/chroniclesystem.zip",
+  "manifest": "https://github.com/geek-io/chroniclesystemfoundry/releases/latest/download/system.json",
+  "download": "https://github.com/geek-io/chroniclesystemfoundry/releases/download/v14.0.2/chroniclesystem.zip",
   "changelog": "https://github.com/geek-io/chroniclesystemfoundry/blob/master/CHANGELOG.md",
   "bugs": "https://github.com/geek-io/chroniclesystemfoundry/issues",
   "license": "ISC",

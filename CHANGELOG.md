@@ -37,6 +37,8 @@ Adds the content of *Sword Chronicle: Feudal Fantasy Roleplaying* (Green Ronin, 
 
 ### Changed
 - The SIFRP compendium generator now only replaces its own pack folders, so both generators can share `packs/_source`. `npm run build:sources` runs both.
+- Releases are now published on GitHub: the manifest URL points to the latest release's `system.json`, and each release's download is its own `chroniclesystem.zip`. Older installs, whose manifest still points at `system.json` on `master`, pick up the new URLs after this release is merged.
+- Verified on Foundry 14.369.
 
 ## 14.0.1
 
