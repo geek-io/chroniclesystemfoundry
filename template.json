@@ -1,6 +1,10 @@
 {
   "Actor": {
-    "types": ["character", "house"],
+    "types": [
+      "character",
+      "npc",
+      "house"
+    ],
     "templates": {
       "common": {
         "age": 0,
@@ -42,6 +46,10 @@
             "current": 0
           },
           "armorRating": {
+            "value": 0,
+            "modifier": 0
+          },
+          "sorceryDefense": {
             "value": 0,
             "modifier": 0
           }
@@ -106,7 +114,10 @@
       }
     },
     "character": {
-      "templates": ["common", "character-common"]
+      "templates": [
+        "common",
+        "character-common"
+      ]
     },
     "house": {
       "realm": "",
@@ -156,10 +167,34 @@
         "retainers": [],
         "servants": []
       }
+    },
+    "npc": {
+      "templates": [
+        "common",
+        "character-common"
+      ],
+      "npcKind": "npc",
+      "npcNotes": "",
+      "source": ""
     }
   },
   "Item": {
-    "types": ["armor", "weapon", "ability", "equipment", "benefit", "drawback", "event", "holding", "technique"],
+    "types": [
+      "armor",
+      "weapon",
+      "ability",
+      "equipment",
+      "benefit",
+      "drawback",
+      "event",
+      "holding",
+      "technique",
+      "poison",
+      "ancestry",
+      "art",
+      "work",
+      "tradition"
+    ],
     "templates": {
       "physicalItem": {
         "weight": 0
@@ -170,7 +205,8 @@
       },
       "itemDescription": {
         "description": "",
-        "type": ""
+        "type": "",
+        "source": ""
       }
     },
     "armor": {
@@ -195,7 +231,8 @@
       "toxicity": 0,
       "diagnosis": 0,
       "effects": "",
-      "recovery": ""
+      "recovery": "",
+      "weight": 0
     },
     "weapon": {
       "templates": [
@@ -208,7 +245,8 @@
       "damage": "",
       "qualities": [],
       "reach": "",
-      "equipped": 0
+      "equipped": 0,
+      "range": ""
     },
     "ability": {
       "templates": [
@@ -285,6 +323,62 @@
       "arts": [],
       "scales": "",
       "works": []
+    },
+    "ancestry": {
+      "templates": [
+        "itemDescription"
+      ],
+      "benefitList": [],
+      "rules": "",
+      "ages": {
+        "youth": "",
+        "adolescent": "",
+        "youngAdult": "",
+        "adult": "",
+        "middleAge": "",
+        "old": "",
+        "veryOld": "",
+        "venerable": ""
+      }
+    },
+    "art": {
+      "templates": [
+        "itemDescription"
+      ],
+      "tools": "",
+      "initiation": "",
+      "resonances": "",
+      "workList": []
+    },
+    "work": {
+      "templates": [
+        "itemDescription"
+      ],
+      "art": "",
+      "workType": "SPELL",
+      "testAbility": "",
+      "test": "",
+      "learningTime": "",
+      "learningDifficulty": 9,
+      "price": "",
+      "resonances": "",
+      "spell": {
+        "difficulty": "",
+        "notes": ""
+      },
+      "ritual": {
+        "alignmentAbility": "Knowledge",
+        "alignment": "",
+        "invocation": "",
+        "unleashing": ""
+      }
+    },
+    "tradition": {
+      "templates": [
+        "itemDescription"
+      ],
+      "resonances": "",
+      "arts": ""
     }
   }
 }
