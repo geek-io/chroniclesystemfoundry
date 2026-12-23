@@ -4,7 +4,7 @@
  *
  * Adapted from geek-io/rqgimporterfoundry (MIT).
  */
-import {KIND_INFO, SYSTEM_ID, actorData, itemData, journalData} from "./book-documents.js";
+import {KIND_INFO, SYSTEM_ID, actorData, houseData, itemData, journalData} from "./book-documents.js";
 import {slugify} from "./layout.js";
 
 const CHUNK = 40;
@@ -141,6 +141,7 @@ export class BookWriter {
             }
             if (datas.length) await this.#replace("npc", datas);
         }
+        if (byKind.has("house")) await this.#replace("house", byKind.get("house").map((e) => houseData(e, this.book)));
         if (byKind.has("journal")) {
             const datas = byKind.get("journal").map((e) => journalData(e, this.book));
             if (datas.length) await this.#replace("journal", datas);

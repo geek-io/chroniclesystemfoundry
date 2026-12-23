@@ -9,20 +9,31 @@
         <p class="hint">{{localize "CS.importer.book.hint"}}</p>
         <div class="importer-options flexrow">
             <button type="button" data-action="loadBook" {{#if bookView.busy}}disabled{{/if}}><i class="fa-solid fa-book-open"></i> {{localize "CS.importer.book.load"}}</button>
-            <input type="file" class="hidden book-file" accept=".pdf,.json"/>
+            <input type="file" class="hidden book-file" accept=".pdf,.json" multiple/>
             <label>{{localize "CS.importer.book.pages"}}</label>
             <input type="number" name="book.from" value="{{bookView.from}}" min="1" placeholder="1"/>
             <span>–</span>
             <input type="number" name="book.to" value="{{bookView.to}}" min="1" placeholder="{{localize "CS.importer.book.end"}}"/>
         </div>
-        {{#if bookView.fileName}}<p class="book-file-name"><i class="fa-solid fa-file-pdf"></i> {{bookView.fileName}}</p>{{/if}}
         <p class="progress book-status">{{bookView.status}}</p>
+        {{#if bookView.list}}
+            <ol class="book-list">
+                {{#each bookView.list as |k|}}
+                    <li class="flexrow {{#if k.active}}active{{/if}}">
+                        <a data-action="selectBook" data-index="{{k.index}}"><i class="fa-solid {{#if k.error}}fa-triangle-exclamation{{else if k.imported}}fa-circle-check{{else}}fa-book{{/if}}"></i> {{k.title}}</a>
+                        <span class="book-group-count">{{localize "CS.importer.book.entries" count=k.count}}</span>
+                        <a class="book-remove" data-action="removeBook" data-index="{{k.index}}" data-tooltip="CS.importer.book.remove" aria-label="{{localize "CS.importer.book.remove"}}"><i class="fa-solid fa-xmark"></i></a>
+                    </li>
+                {{/each}}
+            </ol>
+        {{/if}}
+        {{#each bookView.notes as |note|}}<p class="book-note"><i class="fa-solid fa-circle-info"></i> {{note}}</p>{{/each}}
         {{#if bookView.hasBook}}
             <div class="importer-options flexrow">
                 <label>{{localize "CS.importer.book.title"}}</label>
-                <input type="text" name="book.title" value="{{bookView.book.title}}"/>
+                <input type="text" name="book.title" value="{{bookView.current.book.title}}"/>
                 <label>{{localize "CS.importer.book.short"}}</label>
-                <input type="text" name="book.short" value="{{bookView.book.short}}" class="short"/>
+                <input type="text" name="book.short" value="{{bookView.current.book.short}}" class="short"/>
             </div>
             <div class="importer-options flexrow">
                 <label>{{localize "CS.importer.destination"}}</label>
@@ -56,7 +67,7 @@
         {{/if}}
     </section>
     <footer class="importer-footer flexrow">
-        <button type="button" data-action="importBook" {{#unless bookView.hasBook}}disabled{{/unless}} {{#if bookView.busy}}disabled{{/if}}>
+        <button type="button" data-action="importBook" {{#unless bookView.total}}disabled{{else}}{{#if bookView.busy}}disabled{{/if}}{{/unless}}>
             <i class="fa-solid fa-file-import"></i> {{localize "CS.importer.book.import" count=bookView.total}}
         </button>
     </footer>

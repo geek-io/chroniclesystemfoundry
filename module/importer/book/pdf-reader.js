@@ -97,7 +97,7 @@ const ITALIC_RE = { test: (n) => /italic|oblique|it$|^it/i.test(styleOf(n)) || /
  */
 export async function readPdf(data, { from = 1, to = Infinity, detectFonts = true, onProgress, signal, pdfjs: lib } = {}) {
   const pdfjs = lib ?? (await loadPdfJs());
-  const task = pdfjs.getDocument({ data: new Uint8Array(data), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, fontExtraProperties: true });
+  const task = pdfjs.getDocument({ verbosity: 0, data: new Uint8Array(data), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, fontExtraProperties: true });
   const pdf = await task.promise;
   let title = "";
   try {

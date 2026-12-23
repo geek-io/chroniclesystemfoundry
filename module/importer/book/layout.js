@@ -166,6 +166,24 @@ function findGutter(page, words) {
   return best.mid;
 }
 
+/** Shadowed headings are printed twice, a hair apart ("ChapterChapter 2: 2:"): keep one copy of each run. */
+function dropOverprints(words) {
+  const seen = new Map();
+  return words.filter((w) => {
+    const near = seen.get(w.s) || [];
+    if (near.some((o) => Math.abs(o.x - w.x) < 3 && Math.abs(o.y - w.y) < 3)) return false;
+    near.push(w);
+    seen.set(w.s, near);
+    return true;
+  });
+}
+
+/** Small-caps fonts come out in mixed case ("interaCtion:"): set such words in ordinary case. */
+export function fixSmallCaps(text) {
+  return String(text).replace(/[A-Za-z]*[a-z][A-Z][A-Za-z]*/g, (w) =>
+    /^(Mc|Mac|De|Le|La|Van)[A-Z][a-z]+$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+}
+
 /**
  * Build the document: reading ordered lines per page, chapter tracking, printed page numbers.
  * @returns {{pages: object[], lines: object[], stats: object}}
@@ -176,7 +194,7 @@ export function buildDocument(model, { firstPage = 1, lastPage = Infinity } = {}
   const pages = [];
   for (const p of model.pages) {
     if (p.n < firstPage || p.n > lastPage) continue;
-    const words = (p.items || []).map(wordFrom).filter((w) => w.s && w.s.trim());
+    const words = dropOverprints((p.items || []).map(wordFrom).filter((w) => w.s && w.s.trim()));
     // Body text = the font of running prose: count only long runs of words in one family and size,
     // so table-heavy pages (character sheets) don't make the table font look like the body font.
     for (const r of rawLines(words)) {
@@ -307,7 +325,7 @@ export function buildDocument(model, { firstPage = 1, lastPage = Infinity } = {}
     }
     flushRegion(Infinity);
 
-    const pageObj = { n: p.n, w: p.w, h: p.h, printed, chapter, gutter, lines: [], raw: [] };
+    const pageObj = { n: p.n, w: p.w, h: p.h, printed, chapter, gutter, lines: [], raw: [], margins: [...header, ...footer] };
     for (const s of ordered) {
       const line = makeLine(s.words, p, s.col);
       line.chapter = chapter;
@@ -403,6 +421,8 @@ export function linesToHtml(lines, stats, { keepFamilies = [], subheadFactor = 1
     .filter((p) => p.text && p.text.trim())
     .map((p) => {
       if (p.tag === "p") p.text = p.text.replace(/^[.•●▪]\s*/, "• ");
+      p.text = fixSmallCaps(p.text);
+      if (p.boldLead) p.boldLead = fixSmallCaps(p.boldLead);
       const esc = escapeHtml(p.text);
       if (p.tag === "h3") return `<h3>${esc}</h3>`;
       if (p.boldLead && p.text.startsWith(p.boldLead)) {

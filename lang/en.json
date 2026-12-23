@@ -426,8 +426,8 @@
         "text": "Text & Files"
       },
       "book": {
-        "hint": "Load a Chronicle System rulebook (A Song of Ice and Fire Roleplaying, its supplements, or a page model JSON). The importer finds benefits, drawbacks, weapons, armor, goods, poisons, stat blocks and chapters, and puts them in compendiums named after the book. Importing the same book again replaces what it imported before. Everything is read in your browser; nothing is uploaded.",
-        "load": "Load book…",
+        "hint": "Load one or more Chronicle System books: A Song of Ice and Fire Roleplaying, its supplements and adventures, or Sword Chronicle. The importer finds characters and creatures, benefits, drawbacks, weapons, armor, goods, poisons, sorcery, noble houses and rules chapters, and puts them in compendiums named after each book. Importing a book again replaces what it imported before. Everything is read in your browser; nothing is uploaded.",
+        "load": "Load books…",
         "pages": "PDF pages",
         "end": "end",
         "title": "Book",
@@ -440,10 +440,10 @@
         "import": "Import {count} entries",
         "reading": "Reading page {done} of {total}…",
         "analysing": "Finding content…",
-        "found": "Found {count} entries: {details}.",
+        "found": "Found {count} entries in {books} book(s).",
         "nothingFound": "No rules content was recognised in this file. Check the page range, or use the Text & Files tab for stat blocks and tables.",
         "writing": "Writing {label}: {done} of {total}…",
-        "done": "Imported {created} documents ({skipped} skipped) into: {packs}.",
+        "done": "Imported {created} documents ({skipped} skipped) from {books}.",
         "kinds": {
           "benefit": "Benefits",
           "drawback": "Drawbacks",
@@ -452,8 +452,18 @@
           "equipment": "Equipment",
           "poison": "Poisons",
           "npc": "Characters & Creatures",
-          "journal": "Rules chapters"
-        }
+          "journal": "Rules chapters",
+          "work": "Sorcerous Works",
+          "art": "Sorcerous Arts",
+          "house": "Houses"
+        },
+        "fileOf": "File {n} of {total}, {name}:",
+        "entries": "{count} entries",
+        "remove": "Remove from this list",
+        "otherRules": "This book uses different rules (d20), so its statistics can't be converted. Its chapters can still be imported as journals: tick Rules chapters.",
+        "scannedBook": "Most pages have no text layer, so this looks like a scan. Use the Text & Files tab with OCR for the pages you need.",
+        "missedNpc": "Stat blocks on p. {pages} were not turned into characters (often ships, army units or worked examples). Paste them into the Text & Files tab if you need them.",
+        "missedPoison": "Poison rules on p. {pages} were not turned into items."
       }
     },
     "browser": {

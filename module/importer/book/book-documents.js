@@ -2,7 +2,7 @@
  * Turns book entries (sifrp-book.js) into Chronicle System document data.
  * Pure ES module so it can be tested in Node; the Foundry side lives in book-writer.js.
  */
-import {buildItem} from "../parsers.js";
+import {buildItem, canonicalAbility} from "../parsers.js";
 import {statBlockActor} from "./sifrp-book.js";
 import {escapeHtml} from "./layout.js";
 
@@ -16,6 +16,9 @@ export const KIND_INFO = {
     armor: {label: "Armor", docType: "Item", itemType: "armor", img: "icons/svg/shield.svg"},
     equipment: {label: "Equipment", docType: "Item", itemType: "equipment", img: "icons/svg/item-bag.svg"},
     poison: {label: "Poisons", docType: "Item", itemType: "poison", img: "icons/svg/poison.svg"},
+    work: {label: "Sorcerous Works", docType: "Item", itemType: "work", img: "icons/svg/book.svg"},
+    art: {label: "Sorcerous Arts", docType: "Item", itemType: "art", img: "icons/svg/aura.svg"},
+    house: {label: "Houses", docType: "Actor", img: "icons/svg/castle.svg"},
     npc: {label: "Characters & Creatures", docType: "Actor", img: "icons/svg/mystery-man.svg"},
     journal: {label: "Rules", docType: "JournalEntry", img: "icons/svg/book.svg"}
 };
@@ -54,6 +57,16 @@ export function itemData(entry, book) {
             effects: entry.effects ?? "", recovery: entry.recovery ?? "", delivery: entry.delivery ?? ""
         });
     }
+    if (entry.kind === "work") {
+        const kind = String(entry.workType).toUpperCase();
+        Object.assign(doc.system, {
+            art: entry.art ?? "", workType: /RITUAL/.test(kind) && /SPELL/.test(kind) ? "BOTH" : /RITUAL/.test(kind) ? "RITUAL" : "SPELL", test: entry.test ?? "",
+            testAbility: canonicalAbility(String(entry.test ?? "").split(/[ ,(]/)[0]) ?? "", learningTime: entry.learning ?? "", learningDifficulty: Number(entry.learningDifficulty) || 9,
+            price: entry.price ?? "", resonances: entry.resonances ?? ""
+        });
+        Object.assign(doc.system.ritual, {alignment: entry.alignment ?? "", invocation: entry.invocation ?? "", unleashing: entry.unleashing ?? ""});
+    }
+    if (entry.kind === "art") Object.assign(doc.system, {tools: entry.tools ?? "", initiation: entry.initiation ?? "", workList: (entry.works ?? []).map((name) => ({name}))});
     if (entry.kind === "equipment" && entry.category) doc.system.type = entry.category;
     if (entry.kind === "benefit") doc.system.categories = entry.categories ?? "";
     doc.flags = flags(book, entry);
@@ -69,6 +82,23 @@ export function actorData(entry, book) {
     actor.prototypeToken = {name: entry.name, actorLink: false, disposition: actor.system.npcKind === "animal" ? 0 : -1};
     actor.flags = foundryMerge(actor.flags ?? {}, flags(book, entry));
     return {actor, warnings};
+}
+
+/** House actor data: the printed facts and history; resources are left for the Narrator. */
+export function houseData(entry, book) {
+    const row = (label, value) => (value ? `<li><strong>${label}:</strong> ${escapeHtml(value)}</li>` : "");
+    const facts = [row("Ranking", entry.ranking), row("Lands", entry.lands), row("Castle", entry.castle), row("Arms", entry.arms), row("Motto", entry.motto)].join("");
+    const resource = () => ({startingValue: 0, description: "", total: 0});
+    return {
+        name: entry.name, type: "house", img: KIND_INFO.house.img,
+        system: {
+            realm: entry.realm ?? "", liege: entry.liege ?? "", motto: entry.motto ?? "",
+            defense: {...resource(), description: `<ul>${facts}</ul>\n${entry.description}\n<p><em>${escapeHtml(entry.source)}</em></p>`},
+            influence: resource(), lands: resource(), law: resource(), population: resource(), power: resource(), wealth: resource()
+        },
+        prototypeToken: {name: entry.name, actorLink: true, disposition: 0},
+        flags: flags(book, entry)
+    };
 }
 
 /** JournalEntry data for a chapter entry. */
@@ -98,6 +128,9 @@ export function summarize(entry) {
         case "armor": return `AR ${entry.rating} · AP ${entry.penalty} · Bulk ${entry.bulk}${entry.cost ? ` · ${entry.cost}` : ""}`;
         case "equipment": return [entry.category, entry.cost].filter(Boolean).join(" · ");
         case "poison": return [entry.delivery, entry.virulence && `Virulence ${entry.virulence}`, entry.cost].filter(Boolean).join(" · ");
+        case "work": return [entry.art, entry.workType, entry.test, entry.learning].filter(Boolean).join(" · ");
+        case "art": return entry.works?.join(", ") ?? "";
+        case "house": return [entry.ranking, entry.castle, entry.arms, entry.motto && `“${entry.motto}”`].filter(Boolean).join(" · ").slice(0, 140);
         case "npc": return [entry.role, entry.text.split("\n").slice(entry.role ? 2 : 1, entry.role ? 3 : 2).join("")].filter(Boolean).join(" · ").slice(0, 140);
         case "journal": return `${entry.pages.length} pages`;
         default: return "";

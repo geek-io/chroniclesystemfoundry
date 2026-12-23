@@ -754,6 +754,14 @@ body.theme-dark .chroniclesystem,
 .chroniclesystem.cs-importer .importer-options input[type="number"] { flex: 0 0 70px; background: var(--cs-field); color: var(--cs-field-text); }
 .chroniclesystem.cs-importer .importer-options input.short { flex: 0 1 140px; }
 .chroniclesystem.cs-importer .book-file-name { margin: 0; color: var(--cs-muted); }
+.chroniclesystem.cs-importer .book-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--cs-border); background: var(--cs-panel); border-radius: 3px; flex: 0 0 auto; max-height: 300px; overflow-y: auto; }
+.chroniclesystem.cs-importer .book-list li { flex-wrap: nowrap; align-items: center; gap: var(--cs-gap-m); padding: 3px 6px; margin: 0; }
+.chroniclesystem.cs-importer .book-list li + li { border-top: 1px solid var(--cs-border); }
+.chroniclesystem.cs-importer .book-list li.active { background: var(--cs-tab); color: var(--cs-tab-text); font-weight: bold; }
+.chroniclesystem.cs-importer .book-list li.active .book-group-count { color: inherit; }
+.chroniclesystem.cs-importer .book-list a:first-child { flex: 1 1 auto; }
+.chroniclesystem.cs-importer .book-list .book-remove { flex: 0 0 20px; text-align: center; }
+.chroniclesystem.cs-importer .book-note { margin: 0; color: var(--cs-muted); }
 .chroniclesystem.cs-importer .book-groups { display: flex; flex-direction: column; gap: 4px; }
 .chroniclesystem.cs-importer .book-group { border: 1px solid var(--cs-border); background: var(--cs-panel); border-radius: 3px; }
 .chroniclesystem.cs-importer .book-group.disabled { opacity: 0.55; }
@@ -762,10 +770,10 @@ body.theme-dark .chroniclesystem,
 .chroniclesystem.cs-importer .book-group-title { flex: 1 1 auto; font-weight: bold; }
 .chroniclesystem.cs-importer .book-group-count { flex: 0 0 auto; color: var(--cs-muted); }
 .chroniclesystem.cs-importer .book-entries { list-style: none; margin: 0; padding: 0 6px 4px; max-height: 260px; overflow-y: auto; }
-.chroniclesystem.cs-importer .book-entries li { align-items: center; gap: var(--cs-gap-m); border-top: 1px solid var(--cs-border); padding: 1px 0; }
+.chroniclesystem.cs-importer .book-entries li { flex-wrap: nowrap; align-items: center; gap: var(--cs-gap-m); border-top: 1px solid var(--cs-border); padding: 1px 0; }
 .chroniclesystem.cs-importer .book-entries input { flex: 0 0 auto; margin: 0; }
 .chroniclesystem.cs-importer .book-entry-name { flex: 0 0 32%; font-weight: bold; }
-.chroniclesystem.cs-importer .book-entry-summary { flex: 1 1 auto; color: var(--cs-muted); font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chroniclesystem.cs-importer .book-entry-summary { flex: 1 1 0; min-width: 0; color: var(--cs-muted); font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chroniclesystem.cs-importer .book-entry-page { flex: 0 0 48px; text-align: right; color: var(--cs-muted); font-size: 0.85em; }
 
 /* --------------------------------------------------------------------------

@@ -1,5 +1,32 @@
 # Change Log
 
+## 14.2.0 — The importer reads the whole SIFRP line
+
+The book importer now recognises content by its wording instead of one book's layout, so books it has never seen before should work too.
+
+### Added
+- **Load several books at once.** Pick any number of PDFs, switch between them in the list, untick what you don't want, and import them all with one button. A file that can't be read no longer stops the others.
+- **Tested on nine books.** What the importer finds in each, besides the rules chapters:
+  - *A Song of Ice and Fire Roleplaying*: 91 characters and creatures, 118 benefits, 35 drawbacks, 58 weapons, 15 armor, 74 goods, 16 poisons and 36 houses.
+  - *Campaign Guide*: 67 characters and 334 noble houses.
+  - *Night's Watch*: 40 characters and creatures, 19 benefits, 6 drawbacks and 10 trade goods.
+  - *Dragon's Hoard*: 59 characters and 1 poison.
+  - *Peril at King's Landing*: 50 characters and 35 houses.
+  - *Wedding Knight*: 4 characters and creatures.
+  - *Chronicle of Sorcery*: 17 benefits, 7 drawbacks and 12 sorcerous Works.
+  - *Quickstart*: 7 characters, 28 weapons and 10 armor.
+  - *Sword Chronicle*: 28 characters and creatures, 128 benefits, 42 drawbacks, 58 weapons, 15 armor, 70 goods, 8 poisons, 17 Works and 3 Arts.
+- **Noble houses** become House actors with their ranking, lands, castle, arms, motto and history. Resources are left at 0 for the Narrator to set.
+- **Sorcerous Works and Arts** become items with their test, learning time and difficulty, price, resonances and ritual steps.
+- **Archetype sheets** (Anointed Knight, Godsworn, Captured Poacher and so on) are read as characters.
+- **Notes on what was not read.** After loading a book, the importer lists the pages with stat blocks or poisons it could not use, and says when a book looks like a scan or uses different rules.
+- The d20 *A Game of Thrones* is recognised. Its statistics use other rules and are not converted, but its chapters can be imported as journals.
+
+### Improved
+- Stat blocks keep natural armor, wrapped weapon rows, benefits, drawbacks and gear. Name and role are separated ("Dag Moleskin", Innkeeper).
+- Shadowed headings are no longer read twice, page numbers in *Sword Chronicle* are right, and small-caps text is set in normal case.
+- Purchase stamps printed on PDF pages are ignored.
+
 ## 14.1.0 — Compendium Browser and book importer
 
 ### Added
