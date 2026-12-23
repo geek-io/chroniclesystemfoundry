@@ -420,7 +420,68 @@
       "creating": "Creating {count} {type}…",
       "readingPdf": "Reading PDF…",
       "runningOcr": "Running OCR…",
-      "loaded": "Loaded {name}."
+      "loaded": "Loaded {name}.",
+      "tabs": {
+        "book": "Book (PDF)",
+        "text": "Text & Files"
+      },
+      "book": {
+        "hint": "Load a Chronicle System rulebook (A Song of Ice and Fire Roleplaying, its supplements, or a page model JSON). The importer finds benefits, drawbacks, weapons, armor, goods, poisons, stat blocks and chapters, and puts them in compendiums named after the book. Importing the same book again replaces what it imported before. Everything is read in your browser; nothing is uploaded.",
+        "load": "Load book…",
+        "pages": "PDF pages",
+        "end": "end",
+        "title": "Book",
+        "short": "Source label",
+        "targetPacks": "Book compendiums (one per type)",
+        "targetWorld": "World folders",
+        "skipExisting": "Skip entries already in the system compendiums",
+        "linkItems": "Give stat blocks the full weapons, armor and qualities",
+        "inCompendium": "Already in a Chronicle System compendium",
+        "import": "Import {count} entries",
+        "reading": "Reading page {done} of {total}…",
+        "analysing": "Finding content…",
+        "found": "Found {count} entries: {details}.",
+        "nothingFound": "No rules content was recognised in this file. Check the page range, or use the Text & Files tab for stat blocks and tables.",
+        "writing": "Writing {label}: {done} of {total}…",
+        "done": "Imported {created} documents ({skipped} skipped) into: {packs}.",
+        "kinds": {
+          "benefit": "Benefits",
+          "drawback": "Drawbacks",
+          "weapon": "Weapons",
+          "armor": "Armor",
+          "equipment": "Equipment",
+          "poison": "Poisons",
+          "npc": "Characters & Creatures",
+          "journal": "Rules chapters"
+        }
+      }
+    },
+    "browser": {
+      "title": "Compendium Browser",
+      "open": "Browse",
+      "all": "All",
+      "search": "Search",
+      "searchPlaceholder": "Name or text, or type:weapon book:sifrp cat:martial req:fighting spec:\"long blades\" quality:reach",
+      "allTypes": "All types",
+      "book": "Book",
+      "allBooks": "All books",
+      "source": "Compendium",
+      "allSources": "All compendiums",
+      "hint": "Drag an entry onto a character sheet, the sidebar or the map. Use the eye to view it, or the download button to copy it into the world.",
+      "count": "{shown} of {count} entries",
+      "failures": "Could not load:",
+      "empty": "Nothing matches. Clear the filters or try Refresh.",
+      "more": "Load more",
+      "refresh": "Reload compendium indexes",
+      "clear": "Clear filters",
+      "view": "View",
+      "import": "Copy into the world",
+      "imported": "Copied {name} into the world.",
+      "unavailable": "This entry is no longer available.",
+      "world": {
+        "Item": "World items",
+        "Actor": "World actors"
+      }
     }
   },
   "TYPES": {

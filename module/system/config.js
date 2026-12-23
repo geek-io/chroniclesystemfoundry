@@ -2,6 +2,7 @@
  * Chronicle System (Unofficial) — Foundry VTT entry point.
  */
 import {preloadHandlebarsTemplates} from "./preloadTemplates.js";
+import {CSCompendiumBrowser, openCompendiumBrowser} from "../browser/browser-app.js";
 import {registerCustomHelpers} from "./handlebarsHelpers.js";
 import actorConstructor from "../actors/actorConstructor.js";
 import itemConstructor from "../items/itemConstructor.js";
@@ -79,7 +80,9 @@ Hooks.once("init", async function () {
         ChronicleSystem,
         importer: CSImporter,
         parsers: Parsers,
-        openImporter: (options) => new CSImporter(options).render({force: true})
+        openImporter: (options) => new CSImporter(options).render({force: true}),
+        browser: CSCompendiumBrowser,
+        openBrowser: openCompendiumBrowser
     };
 
     await preloadHandlebarsTemplates();
@@ -89,20 +92,24 @@ Hooks.once("ready", async () => {
     await migrateData();
 });
 
-// Importer button in the Actors and Items sidebar tabs.
-Hooks.on("renderActorDirectory", (app, html) => addImporterButton(html));
-Hooks.on("renderItemDirectory", (app, html) => addImporterButton(html));
-Hooks.on("renderCompendiumDirectory", (app, html) => addImporterButton(html));
+// Compendium Browser and Importer buttons in the Actors, Items and Compendium sidebar tabs.
+Hooks.on("renderActorDirectory", (app, html) => addSidebarButtons(html, "Actor"));
+Hooks.on("renderItemDirectory", (app, html) => addSidebarButtons(html, "Item"));
+Hooks.on("renderCompendiumDirectory", (app, html) => addSidebarButtons(html, ""));
 
-function addImporterButton(html) {
-    if (!game.user.isGM && !game.user.can("ACTOR_CREATE")) return;
+function addSidebarButtons(html, docName) {
     const root = html instanceof HTMLElement ? html : html?.[0];
     const actions = root?.querySelector(".header-actions");
-    if (!actions || actions.querySelector(".cs-open-importer")) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.classList.add("cs-open-importer");
-    button.innerHTML = `<i class="fa-solid fa-file-import"></i> ${game.i18n.localize("CS.importer.open")}`;
-    button.addEventListener("click", () => game.chroniclesystem.openImporter());
-    actions.append(button);
+    if (!actions) return;
+    const add = (cls, icon, label, onClick) => {
+        if (actions.querySelector(`.${cls}`)) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.classList.add(cls);
+        button.innerHTML = `<i class="fa-solid ${icon}"></i> ${game.i18n.localize(label)}`;
+        button.addEventListener("click", onClick);
+        actions.append(button);
+    };
+    add("cs-open-browser", "fa-book-atlas", "CS.browser.open", () => openCompendiumBrowser({docName}));
+    if (game.user.isGM || game.user.can("ACTOR_CREATE")) add("cs-open-importer", "fa-file-import", "CS.importer.open", () => game.chroniclesystem.openImporter());
 }

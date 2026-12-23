@@ -1,8 +1,9 @@
 /**
  * Text extraction for the importer: PDF text layers (pdf.js) and OCR (Tesseract.js).
- * Both libraries are large, so they are loaded from a CDN the first time they are needed and only on the
- * computer of the user running the import. Nothing is uploaded anywhere: parsing happens in the browser.
+ * pdf.js ships with the system; Tesseract is large, so it is loaded from a CDN the first time OCR is
+ * needed, only on the computer of the user running the import. Nothing is uploaded anywhere.
  */
+import {loadPdfJs as loadBundledPdfJs} from "./book/pdf-reader.js";
 
 export const PDFJS_VERSION = "4.10.38";
 export const TESSERACT_VERSION = "5.1.1";
@@ -10,16 +11,19 @@ const PDFJS_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/buil
 const PDFJS_WORKER_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.mjs`;
 const TESSERACT_URL = `https://cdn.jsdelivr.net/npm/tesseract.js@${TESSERACT_VERSION}/dist/tesseract.min.js`;
 
-let pdfjsPromise;
 let tesseractPromise;
 
+/** pdf.js ships with the system (lib/pdfjs); the jsDelivr copy is only a fallback. */
 export async function loadPdfJs() {
+    try {
+        return await loadBundledPdfJs();
+    } catch (err) {
+        console.warn("chroniclesystem | bundled pdf.js unavailable, using jsDelivr", err);
+    }
     if (globalThis.pdfjsLib?.getDocument) return globalThis.pdfjsLib;
-    pdfjsPromise ??= import(PDFJS_URL).then((lib) => {
-        lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
-        return lib;
-    });
-    return pdfjsPromise;
+    const lib = await import(PDFJS_URL);
+    lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+    return lib;
 }
 
 export async function loadTesseract() {

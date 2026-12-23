@@ -1,5 +1,38 @@
 # Change Log
 
+## 14.1.0 — Compendium Browser and book importer
+
+### Added
+- **Compendium Browser.** A new **Browse** button in the Actors, Items and Compendium sidebar tabs opens it.
+  - It searches world items and actors and every Item and Actor compendium you can see, including the SIFRP, Sword Chronicle and imported book compendiums.
+  - Filter by All / Items / Actors, type, book and compendium. The search box matches names, rules text and details.
+  - Tag searches narrow the list: `type:weapon`, `book:sifrp`, `cat:martial`, `req:fighting`, `spec:"long blades"`, `quality:reach`, `source:…`, `cost:…`.
+  - Each row shows the stats that matter for its type (weapon specialty, damage and qualities; armor AR/AP/Bulk; benefit category and requirements…) and its source page.
+  - Drag entries onto character sheets, the sidebar or the map. The eye button opens the sheet, and the download button copies a compendium entry into the world.
+- **Book importer.** The importer now opens on a new **Book (PDF)** tab; the old importer is still there as **Text & Files**.
+  - Load a SIFRP rulebook PDF, or a page-model JSON. It finds:
+    - benefits and drawbacks, with their flavour text, categories and requirements;
+    - weapons, combining the weapon table, the cost table and the weapon descriptions;
+    - armor, combining the armor table, armor costs and descriptions;
+    - goods, clothing, trade goods, mounts and vehicles, with prices;
+    - poisons, with their virulence, frequency, toxicity, diagnosis, effects, recovery and price;
+    - stat blocks, both the Narrator chapter's "statistics" blocks and the adventure NPC boxes. These become NPC actors with abilities, specialties, defenses, weapons and armor;
+    - the rules chapters, as journal entries with one page per section.
+  - Tested on *A Song of Ice and Fire Roleplaying: A Game of Thrones Edition*. It finds 118 benefits, 35 drawbacks, 58 weapons, 15 armor, 74 goods, 16 poisons, 69 characters and creatures, and 13 chapters.
+  - The preview lists everything by type. Untick whole types or single entries before importing. A bookmark icon marks entries the system compendiums already have.
+  - Imports go into world compendiums named after the book (one per type, grouped in a Compendium folder), or into world folders. Importing the same book again replaces what it imported before.
+  - Options:
+    - skip entries the system compendiums already have;
+    - give stat block NPCs the full weapon, armor and quality items from the book or the compendiums.
+  - Everything is read in your browser. pdf.js now ships with the system in `lib/pdfjs`, so loading PDFs no longer needs a CDN. OCR in the Text & Files tab still loads Tesseract on demand.
+- **Developer tools** in `tools/book/` run the same reader and parser in Node:
+  - `pdf-model.mjs` makes a page model from a PDF;
+  - `dump-lines.mjs` shows how a book's pages are laid out;
+  - `parse-book.mjs` reports what the importer finds.
+
+### Changed
+- The Text & Files tab's PDF text extraction uses the bundled pdf.js.
+
 ## 14.0.2 — Sword Chronicle content
 
 Adds the content of *Sword Chronicle: Feudal Fantasy Roleplaying* (Green Ronin, 2020), with new item types for ancestries and sorcery.

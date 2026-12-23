@@ -1,4 +1,66 @@
 <div class="importer-root flexcol">
+    <nav class="importer-tabs flexrow">
+        {{#each tabs as |tab|}}
+            <button type="button" class="{{#if tab.active}}active{{/if}}" data-action="setTab" data-tab="{{tab.id}}"><i class="fa-solid {{tab.icon}}"></i> {{localize tab.label}}</button>
+        {{/each}}
+    </nav>
+    {{#if isBook}}
+    <section class="importer-body book-body flexcol">
+        <p class="hint">{{localize "CS.importer.book.hint"}}</p>
+        <div class="importer-options flexrow">
+            <button type="button" data-action="loadBook" {{#if bookView.busy}}disabled{{/if}}><i class="fa-solid fa-book-open"></i> {{localize "CS.importer.book.load"}}</button>
+            <input type="file" class="hidden book-file" accept=".pdf,.json"/>
+            <label>{{localize "CS.importer.book.pages"}}</label>
+            <input type="number" name="book.from" value="{{bookView.from}}" min="1" placeholder="1"/>
+            <span>–</span>
+            <input type="number" name="book.to" value="{{bookView.to}}" min="1" placeholder="{{localize "CS.importer.book.end"}}"/>
+        </div>
+        {{#if bookView.fileName}}<p class="book-file-name"><i class="fa-solid fa-file-pdf"></i> {{bookView.fileName}}</p>{{/if}}
+        <p class="progress book-status">{{bookView.status}}</p>
+        {{#if bookView.hasBook}}
+            <div class="importer-options flexrow">
+                <label>{{localize "CS.importer.book.title"}}</label>
+                <input type="text" name="book.title" value="{{bookView.book.title}}"/>
+                <label>{{localize "CS.importer.book.short"}}</label>
+                <input type="text" name="book.short" value="{{bookView.book.short}}" class="short"/>
+            </div>
+            <div class="importer-options flexrow">
+                <label>{{localize "CS.importer.destination"}}</label>
+                <select name="book.target">{{selectOptions bookView.targets selected=bookView.target localize=true}}</select>
+                <label><input type="checkbox" name="book.skipExisting" {{checked bookView.skipExisting}}/> {{localize "CS.importer.book.skipExisting"}}</label>
+                <label><input type="checkbox" name="book.linkItems" {{checked bookView.linkItems}}/> {{localize "CS.importer.book.linkItems"}}</label>
+            </div>
+            <div class="book-groups">
+                {{#each bookView.groups as |g|}}
+                    <div class="book-group {{#unless g.enabled}}disabled{{/unless}}" data-kind="{{g.kind}}">
+                        <header class="flexrow">
+                            <input type="checkbox" data-action="toggleKind" data-kind="{{g.kind}}" {{checked g.enabled}}/>
+                            <a class="book-group-title" data-action="toggleOpen"><i class="fa-solid {{#if g.open}}fa-caret-down{{else}}fa-caret-right{{/if}}"></i> {{g.label}}</a>
+                            <span class="book-group-count">{{g.selected}} / {{g.count}}</span>
+                        </header>
+                        {{#if g.open}}
+                            <ol class="book-entries">
+                                {{#each g.entries as |e|}}
+                                    <li class="flexrow">
+                                        <input type="checkbox" data-action="toggleEntry" data-id="{{e.id}}" {{checked e.checked}}/>
+                                        <span class="book-entry-name">{{e.name}}{{#if e.existing}} <i class="fa-solid fa-book-bookmark" data-tooltip="CS.importer.book.inCompendium"></i>{{/if}}</span>
+                                        <span class="book-entry-summary">{{e.summary}}</span>
+                                        <span class="book-entry-page">p. {{e.page}}</span>
+                                    </li>
+                                {{/each}}
+                            </ol>
+                        {{/if}}
+                    </div>
+                {{/each}}
+            </div>
+        {{/if}}
+    </section>
+    <footer class="importer-footer flexrow">
+        <button type="button" data-action="importBook" {{#unless bookView.hasBook}}disabled{{/unless}} {{#if bookView.busy}}disabled{{/if}}>
+            <i class="fa-solid fa-file-import"></i> {{localize "CS.importer.book.import" count=bookView.total}}
+        </button>
+    </footer>
+    {{else}}
     <nav class="importer-modes flexrow">
         {{#each modes as |mode|}}
             <button type="button" class="{{#if mode.active}}active{{/if}}" data-action="setMode" data-mode="{{mode.id}}">{{localize mode.label}}</button>
@@ -10,7 +72,7 @@
 
         <div class="importer-options flexrow">
             <button type="button" data-action="loadFile"><i class="fa-solid fa-folder-open"></i> {{localize "CS.importer.loadFile"}}</button>
-            <input type="file" class="hidden" accept=".json,.csv,.tsv,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff"/>
+            <input type="file" class="hidden text-file" accept=".json,.csv,.tsv,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff"/>
             <label>{{localize "CS.importer.pages"}}</label>
             <input type="text" name="pages" value="{{state.pages}}" placeholder="1-10, 14"/>
             <label><input type="checkbox" name="ocr" {{checked state.ocr}}/> {{localize "CS.importer.ocrFallback"}}</label>
@@ -72,4 +134,5 @@
         <button type="button" data-action="preview"><i class="fa-solid fa-eye"></i> {{localize "CS.importer.preview"}}</button>
         <button type="button" data-action="import"><i class="fa-solid fa-file-import"></i> {{localize "CS.importer.import"}}</button>
     </footer>
+    {{/if}}
 </div>

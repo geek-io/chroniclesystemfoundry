@@ -3,6 +3,11 @@ import {extractPdfText, ocrImage} from "./extractors.js";
 import {CSConstants} from "../system/csConstants.js";
 import {applySheetTheme} from "../utils/sheetUtils.js";
 import LOGGER from "../utils/logger.js";
+import {readFileToModel} from "./book/pdf-reader.js";
+import {buildDocument} from "./book/layout.js";
+import {identifyBook, parseBook, KINDS} from "./book/sifrp-book.js";
+import {KIND_INFO, summarize} from "./book/book-documents.js";
+import {BookWriter, systemItemIndex} from "./book/book-writer.js";
 
 const {HandlebarsApplicationMixin, ApplicationV2} = foundry.applications.api;
 
@@ -16,13 +21,17 @@ const MODES = {
 /**
  * Chronicle System importer.
  *
- * Paste or load text, JSON, CSV/TSV tables, PDFs (text layer, with OCR fallback for scanned pages) or images (OCR),
+ * Book tab: read a SIFRP / Chronicle System PDF (or a page-model JSON) and import its benefits, drawbacks,
+ * weapons, armor, goods, poisons, stat blocks and chapters into per-book compendiums.
+ *
+ * Text & Files tab: paste or load text, JSON, CSV/TSV tables, PDFs (text layer, with OCR fallback for scanned pages) or images (OCR),
  * preview what will be created, then import into the world or into an unlocked compendium.
  */
 export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
     constructor(options = {}) {
         super(options);
         this.importState = {
+            tab: options.tab ?? "book",
             mode: options.mode ?? "auto",
             text: options.text ?? "",
             actorType: "npc",
@@ -36,6 +45,10 @@ export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
             linkCompendium: true,
             parsed: null,
             progress: ""
+        };
+        this.bookState = {
+            fileName: "", book: null, entries: [], excluded: new Set(), kinds: new Set(KINDS.filter((k) => k !== "journal")),
+            from: "", to: "", target: "packs", skipExisting: false, linkItems: true, existing: null, open: new Set(), status: "", busy: false
         };
     }
 
@@ -52,7 +65,13 @@ export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
             import: CSImporter.#onImport,
             loadFile: CSImporter.#onLoadFile,
             clear: CSImporter.#onClear,
-            example: CSImporter.#onExample
+            example: CSImporter.#onExample,
+            setTab: CSImporter.#onSetTab,
+            loadBook: CSImporter.#onLoadBook,
+            toggleKind: CSImporter.#onToggleKind,
+            toggleEntry: CSImporter.#onToggleEntry,
+            toggleOpen: CSImporter.#onToggleOpen,
+            importBook: CSImporter.#onImportBook
         }
     };
 
@@ -72,6 +91,10 @@ export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
         const parsed = s.parsed;
         return Object.assign(context, {
             state: s,
+            tabs: [["book", "CS.importer.tabs.book", "fa-book"], ["text", "CS.importer.tabs.text", "fa-file-lines"]]
+                .map(([id, label, icon]) => ({id, label, icon, active: id === s.tab})),
+            isBook: s.tab === "book",
+            bookView: this.#bookContext(),
             modes: Object.entries(MODES).map(([id, label]) => ({id, label, active: id === s.mode})),
             actorTypes: {npc: "TYPES.Actor.npc", character: "TYPES.Actor.character"},
             itemTypes,
@@ -89,6 +112,30 @@ export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
                 count: parsed.actors.length + parsed.items.length
             } : null
         });
+    }
+
+    #bookContext() {
+        const b = this.bookState;
+        const groups = [];
+        for (const kind of KINDS) {
+            const list = b.entries.filter((e) => e.kind === kind);
+            if (!list.length) continue;
+            const selected = list.filter((e) => !b.excluded.has(e.id)).length;
+            groups.push({
+                kind, label: game.i18n.localize(`CS.importer.book.kinds.${kind}`), count: list.length, selected,
+                enabled: b.kinds.has(kind), open: b.open.has(kind),
+                entries: b.open.has(kind) ? list.map((e) => ({
+                    id: e.id, name: e.name, page: e.page, summary: summarize(e), checked: !b.excluded.has(e.id),
+                    existing: b.existing?.has(`${KIND_INFO[e.kind].itemType ?? ""}|${e.name.toLowerCase()}`)
+                })) : []
+            });
+        }
+        const total = groups.filter((g) => g.enabled).reduce((n, g) => n + g.selected, 0);
+        return {
+            ...b, groups, total, hasBook: !!b.book,
+            targets: {packs: "CS.importer.book.targetPacks", world: "CS.importer.book.targetWorld"},
+            kindsAll: KINDS.map((k) => ({kind: k, label: `CS.importer.book.kinds.${k}`, checked: b.kinds.has(k)}))
+        };
     }
 
     #summarize(actor) {
@@ -111,8 +158,10 @@ export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
     async _onRender(context, options) {
         await super._onRender(context, options);
         applySheetTheme(this);
-        const file = this.element.querySelector("input[type=file]");
+        const file = this.element.querySelector("input.text-file");
         file?.addEventListener("change", (event) => this.#readFile(event.currentTarget.files?.[0]));
+        const bookFile = this.element.querySelector("input.book-file");
+        bookFile?.addEventListener("change", (event) => this.#readBook(event.currentTarget.files?.[0]));
     }
 
     /* -------------------------------------------- */
@@ -126,8 +175,15 @@ export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
             if (key in data) s[key] = data[key];
         }
         for (const key of ["multiple", "ocr", "linkCompendium"]) if (key in data) s[key] = !!data[key];
+        const b = this.bookState;
+        if (b.book) {
+            if (data["book.title"]) b.book.title = data["book.title"];
+            if (data["book.short"]) b.book.short = data["book.short"];
+        }
+        for (const key of ["from", "to", "target"]) if (`book.${key}` in data) b[key] = data[`book.${key}`];
+        for (const key of ["skipExisting", "linkItems"]) if (`book.${key}` in data) b[key] = !!data[`book.${key}`];
         // Re-render only when an option that changes the layout changed.
-        if (event?.target?.name && ["destination"].includes(event.target.name)) this.render();
+        if (event?.target?.name && ["destination", "book.target"].includes(event.target.name)) this.render();
     }
 
     _setProgress(message) {
@@ -139,6 +195,107 @@ export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
     /* -------------------------------------------- */
     /*  Actions                                     */
     /* -------------------------------------------- */
+
+    static #onSetTab(event, target) {
+        this.importState.tab = target.dataset.tab;
+        this.render();
+    }
+
+    static #onLoadBook() {
+        this.element.querySelector("input.book-file")?.click();
+    }
+
+    static #onToggleKind(event, target) {
+        const kind = target.dataset.kind;
+        const b = this.bookState;
+        if (target.checked ?? !b.kinds.has(kind)) b.kinds.add(kind);
+        else b.kinds.delete(kind);
+        this.render();
+    }
+
+    static #onToggleEntry(event, target) {
+        const id = Number(target.dataset.id);
+        if (target.checked) this.bookState.excluded.delete(id);
+        else this.bookState.excluded.add(id);
+        this.render();
+    }
+
+    static #onToggleOpen(event, target) {
+        const kind = target.closest("[data-kind]").dataset.kind;
+        const open = this.bookState.open;
+        if (open.has(kind)) open.delete(kind);
+        else open.add(kind);
+        this.render();
+    }
+
+    /** Read a book PDF (or page model JSON) and find its content. */
+    async #readBook(file) {
+        if (!file) return;
+        const b = this.bookState;
+        b.busy = true;
+        b.fileName = file.name;
+        const status = (msg) => {
+            b.status = msg;
+            const el = this.element?.querySelector(".book-status");
+            if (el) el.textContent = msg;
+        };
+        this.render();
+        try {
+            const from = parseInt(b.from) || 1;
+            const to = parseInt(b.to) || Infinity;
+            const model = await readFileToModel(file, {from, to, onProgress: (done, total) => status(game.i18n.format("CS.importer.book.reading", {done, total}))});
+            status(game.i18n.localize("CS.importer.book.analysing"));
+            await new Promise((r) => setTimeout(r, 0));
+            const doc = buildDocument(model);
+            const book = identifyBook(model.title, file.name);
+            const entries = parseBook(doc, book, {kinds: KINDS});
+            entries.forEach((e, i) => (e.id = i));
+            Object.assign(b, {book, entries, excluded: new Set(), open: new Set()});
+            b.existing = new Set((await systemItemIndex()).keys());
+            const counts = KINDS.map((k) => [k, entries.filter((e) => e.kind === k).length]).filter(([, n]) => n);
+            status(game.i18n.format("CS.importer.book.found", {
+                count: entries.length,
+                details: counts.map(([k, n]) => `${n} ${game.i18n.localize(`CS.importer.book.kinds.${k}`)}`).join(", ")
+            }));
+            if (!entries.length) status(game.i18n.localize("CS.importer.book.nothingFound"));
+        } catch (err) {
+            LOGGER.error("Book import failed", err);
+            status(game.i18n.format("CS.importer.failed", {error: err.message}));
+        }
+        b.busy = false;
+        this.render();
+    }
+
+    static async #onImportBook() {
+        this.#syncFormState();
+        const b = this.bookState;
+        if (!b.book || b.busy) return;
+        const entries = b.entries.filter((e) => b.kinds.has(e.kind) && !b.excluded.has(e.id));
+        if (!entries.length) {
+            ui.notifications.warn("CS.importer.nothingToImport", {localize: true});
+            return;
+        }
+        b.busy = true;
+        const status = (msg) => {
+            b.status = msg;
+            const el = this.element?.querySelector(".book-status");
+            if (el) el.textContent = msg;
+        };
+        try {
+            const writer = new BookWriter(b.book, {target: b.target, skipExisting: b.skipExisting, linkItems: b.linkItems, onProgress: status});
+            const summary = await writer.write(entries);
+            const msg = game.i18n.format("CS.importer.book.done", {created: summary.created, skipped: summary.skipped, packs: [...summary.packs].join(", ") || "—"});
+            status(msg);
+            ui.notifications.info(msg);
+            for (const w of summary.warnings) LOGGER.warn(w);
+        } catch (err) {
+            LOGGER.error("Book import failed", err);
+            status(game.i18n.format("CS.importer.failed", {error: err.message}));
+            ui.notifications.error(game.i18n.format("CS.importer.failed", {error: err.message}));
+        }
+        b.busy = false;
+        this.render();
+    }
 
     static #onSetMode(event, target) {
         this.importState.mode = target.dataset.mode;
@@ -159,7 +316,7 @@ export class CSImporter extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     static #onLoadFile() {
-        this.element.querySelector("input[type=file]")?.click();
+        this.element.querySelector("input.text-file")?.click();
     }
 
     static async #onPreview() {
