@@ -9,7 +9,7 @@ import {cleanText, escapeHtml, fixSmallCaps} from "./layout.js";
 import {dedupe, dehyphen, fixCase, isBody, isRunningHead, nameKey, pageRef, paragraphs, withChapters} from "./book-common.js";
 
 const CATEGORY = "(?:Ability|Fate|Heritage|Martial|Social|Sorcerous|Stricture|Ancestry(?:\\s*\\([^)]*\\))?)";
-const CATEGORY_RX = new RegExp(`\\s+(${CATEGORY}(?:\\s*,\\s*${CATEGORY})*)$`, "i");
+const CATEGORY_RX = new RegExp(`\\s+\\(?(${CATEGORY}(?:\\s*,\\s*${CATEGORY})*)\\)?$`, "i");
 const REQUIRES = /^\s*require(?:s|ments?)\b\s*:?\s*/i;
 
 const styleOf = (l) => `${l.fam}|${l.size}|${l.bold ? "b" : ""}`;
@@ -52,6 +52,13 @@ export function findQualities(doc, book) {
         if (cat) tally.set(styleOf(l), (tally.get(styleOf(l)) ?? 0) + 1);
     });
     const styles = new Set([...tally].filter(([, n]) => n >= 2).map(([k]) => k));
+    // supplements that leave the category out: titles followed by a line of flavor and a "Requirements" line
+    const plainTitles = !styles.size;
+    if (plainTitles) {
+        const plain = new Map();
+        for (const [l] of cand) if (isDisplay(doc, l) && /^JSL/i.test(L[L.indexOf(l) + 1]?.fam ?? "")) plain.set(styleOf(l), (plain.get(styleOf(l)) ?? 0) + 1);
+        for (const [k, n] of plain) if (n >= 3) styles.add(k);
+    }
     if (!styles.size) return [];
     const inSection = new Set();
     const maxSize = Math.max(...[...styles].map((k) => Number(k.split("|")[1])));
@@ -68,18 +75,22 @@ export function findQualities(doc, book) {
         const flat = l.text.toLowerCase().replace(/[^a-z]/g, "");
         const bigger = (isDisplay(doc, l) || l.bold) && l.size > maxSize * 1.15;
         if (bigger) {
-            if (/drawbacks$/.test(flat)) section = {kind: "drawback", size: l.size};
+            // "Desert Terrain / Qualities", "Weapon Qualities": not qualities of a character
+            const whole = `${(L[i - 1]?.size === l.size ? L[i - 1].text : "")}${l.text}`.toLowerCase().replace(/[^a-z]/g, "");
+            if (/(terrain|weapons?|armou?r|units?|cannon|domain)(qualities|drawbacks|benefits)$/.test(whole)) section = null;
+            else if (/drawbacks$/.test(flat)) section = {kind: "drawback", size: l.size};
             else if (/(benefits|qualities)$/.test(flat)) section = {kind: "benefit", size: l.size};
             else if (section && l.size >= section.size - 0.1) section = null;
             return;
         }
         if (!styles.has(styleOf(l)) || !ok(l)) return;
         if (/\b(qualities|benefits|drawbacks|strictures|types)$|:|^(determine|selects?)\b/i.test(l.text) || /^(common|sorcerous|heritage|ability|fate|martial|social)$/i.test(l.text)) return;
+        if (plainTitles && !/^JSL/i.test(L[i + 1]?.fam ?? "")) return;
         if (section) inSection.add(styleOf(l));
         if (cand.has(l) || section) starts.push({i, kind: section?.kind ?? "benefit", style: styleOf(l)});
     });
     // a look that never appears under a Benefits or Drawbacks title belongs to something else (actions, spells)
-    starts.splice(0, starts.length, ...starts.filter((s) => inSection.has(s.style)));
+    if (inSection.size || !L.some((l) => l.fam === "OcrBody")) starts.splice(0, starts.length, ...starts.filter((s) => inSection.has(s.style)));
 
     const startSet = new Set(starts.map((s) => s.i));
     const out = [];
@@ -124,6 +135,18 @@ export function findQualities(doc, book) {
 
 const HOUSE_LABEL = /^(ranking|lands?|castles?|seat|arms|motto|words|sworn to|liege|holdings?)\b\s*:?\s*(.*)$/i;
 
+const REALMS = [
+    [/iron islands?/i, "The Iron Islands"], [/riverlands?/i, "The Riverlands"], [/vale of arryn|mountains of the moon/i, "The Vale of Arryn"], [/westerlands?/i, "The Westerlands"],
+    [/storm ?lands?/i, "The Stormlands"], [/\bdorne\b/i, "Dorne"], [/\bthe reach\b/i, "The Reach"], [/dragonstone|crownlands?|crackclaw point|king'?s ?landing/i, "The Crownlands"], [/\bthe north\b/i, "The North"]
+];
+
+/** The realm a house belongs to: the chapter when it covers one realm, else a realm its description names. */
+function realmOf(chapter, text) {
+    const find = (t) => REALMS.find(([rx]) => rx.test(t))?.[1] ?? "";
+    // adventure chapters name a place without being about its houses
+    return (/peril|journey|appendix|introduction/i.test(chapter) ? "" : find(chapter)) || find(text);
+}
+
 /** Noble houses: a heading, a small table (Ranking, Lands, Castle, Arms, Motto) and a description. */
 export function findHouses(doc, book) {
     const L = withChapters(doc);
@@ -163,7 +186,7 @@ export function findHouses(doc, book) {
         const name = fixCase(fixSmallCaps(joined)).replace(/\s*notable members$/i, "");
         out.push({
             kind: "house", name, ranking: get("ranking"), lands: get("lands", "land"), castle: get("castle", "castles", "seat"), arms: get("arms"), motto: get("motto", "words"),
-            liege: get("sworn to", "liege"), realm: l.chapterInfo?.whole ? "" : l.chapterInfo?.title ?? "", description: paragraphs(doc, body), page: l.printed, source: pageRef(book, l)
+            liege: get("sworn to", "liege"), realm: realmOf(l.chapterInfo?.title ?? "", body.map((x) => x.text).join(" ")), description: paragraphs(doc, body), page: l.printed, source: pageRef(book, l)
         });
     }
     return dedupe(out);

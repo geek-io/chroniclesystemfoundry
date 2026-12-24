@@ -1,5 +1,43 @@
 # Change Log
 
+## 14.3.1
+
+**Importer: more books**
+- Now reads the Chronicle System PDFs: Woodland Creatures, Desert Threats, Mountain Terrors, Mountain Terrors: Alpingast, Coastal Creatures: Great White Shark, Spark to Powder, and Out of Strife, Prosperity.
+- New type, Holdings & Units: holdings with their cost, build time, requirements and House Fortunes bonus. Covers Out of Strife, Spark to Powder, the Corebook, Sword Chronicle, Night's Watch and Chronicle of Sorcery.
+- Black powder: guns, bombs, cannons, armor, ammunition, and land and naval units, plus their benefits and drawbacks.
+- Siege weapons from the Corebook.
+- Creature venoms are imported as poisons. Domain drawbacks from the creature books are imported as holdings.
+
+**Importer: fixes for every book**
+- Fixed lines being split when the two columns of a page don't quite line up. This recovers houses that were missed (nine in the Campaign Guide alone), missing arms, mottos and castles, poison details, and Health and Defense on some characters.
+- Repairs PDFs with a scrambled font, where words came out as symbols (Mountain Terrors).
+- Creatures that share a name are told apart by their type, such as Sand Manta, Sow and Sand Manta, Bull.
+
+Import your books again to pick up what was missed.
+
+## 14.3.0
+
+**Importer: images and scans (OCR)**
+- The Book tab now takes pictures (PNG, JPG, WebP, GIF, BMP, AVIF) as well as PDFs. Pictures chosen together are read as one set and go into an "Imported Images" compendium.
+- Scanned PDFs are read with OCR. The new Scanned pages option can force OCR for every page without text, or skip it.
+- The OCR engine now ships with the system, so it needs no internet. The Text & Files tab uses it too.
+- OCR can misread small print. The importer says when it was used and lists abilities whose rank it could not read, so check the numbers against the page.
+
+**Importer: player characters**
+- Pre-made characters, archetypes and character sheets now become player characters instead of NPCs.
+- Reads the official two-page character sheet: filled in on screen, or as a picture. Appearance, history, allies, oaths and motto are filled in as well. These go into a "Character Sheets" or "Imported Images" compendium.
+- Reads the pre-made characters printed in the Corebook (which were skipped before) and in the Quickstart (which lost their weapons).
+- Imported player characters have all 19 abilities with their specialties.
+- New option: import characters as found, all as player characters, or all as NPCs.
+
+**Houses**
+- Fixed imported houses showing raw HTML in the Defense note. Houses now have a History tab. Houses already in your world are moved over when the world loads.
+- Fixed the chapter title being used as a house's realm.
+- The Sword Chronicle houses compendium has the same fixes.
+
+Import a book again to get its player characters and corrected houses.
+
 ## 14.2.0 — The importer reads the whole SIFRP line
 
 The book importer now recognises content by its wording instead of one book's layout, so books it has never seen before should work too.

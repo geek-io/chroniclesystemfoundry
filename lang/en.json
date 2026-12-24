@@ -169,6 +169,7 @@
           "retainersAndServants": "Retainers and Servants",
           "startingValue": "Starting Value",
           "coatOfArms": "Coat of Arms",
+          "history": "History",
           "motto": "Motto"
         }
       },
@@ -426,8 +427,8 @@
         "text": "Text & Files"
       },
       "book": {
-        "hint": "Load one or more Chronicle System books: A Song of Ice and Fire Roleplaying, its supplements and adventures, or Sword Chronicle. The importer finds characters and creatures, benefits, drawbacks, weapons, armor, goods, poisons, sorcery, noble houses and rules chapters, and puts them in compendiums named after each book. Importing a book again replaces what it imported before. Everything is read in your browser; nothing is uploaded.",
-        "load": "Load books…",
+        "hint": "Load any A Song of Ice and Fire Roleplaying or Chronicle System PDF (core books, supplements, adventures and creature books, or Sword Chronicle), a filled-in character sheet, or pictures of pages. Pictures chosen together are read as one set. The importer finds player characters, NPCs and creatures, benefits, drawbacks, weapons, armor, goods, poisons, sorcery, holdings and units, noble houses and rules chapters, and puts them in compendiums named after each book. Importing a book again replaces what it imported before. Everything is read in your browser; nothing is uploaded.",
+        "load": "Load books or images…",
         "pages": "PDF pages",
         "end": "end",
         "title": "Book",
@@ -439,6 +440,20 @@
         "inCompendium": "Already in a Chronicle System compendium",
         "import": "Import {count} entries",
         "reading": "Reading page {done} of {total}…",
+        "readingOcr": "Reading pictures with OCR: {done} of {total} done…",
+        "ocr": "Scanned pages",
+        "ocrAuto": "Read with OCR if the file is a scan",
+        "ocrAlways": "Always read with OCR",
+        "ocrNever": "Skip",
+        "ocrNote": "{count} page(s) were read with OCR. It can misread small print, so check the numbers against the page.",
+        "ocrUnread": "{name}: the rank could not be read for {abilities}. Fill it in on the sheet.",
+        "blankSheet": "This is a blank character sheet. Fill it in, save it, and load it again.",
+        "imagesTitle": "Imported Images",
+        "sheetsTitle": "Character Sheets",
+        "characters": "Import characters as",
+        "charactersAuto": "Player characters or NPCs, as found",
+        "charactersPc": "All player characters",
+        "charactersNpc": "All NPCs",
         "analysing": "Finding content…",
         "found": "Found {count} entries in {books} book(s).",
         "nothingFound": "No rules content was recognised in this file. Check the page range, or use the Text & Files tab for stat blocks and tables.",
@@ -451,17 +466,19 @@
           "armor": "Armor",
           "equipment": "Equipment",
           "poison": "Poisons",
-          "npc": "Characters & Creatures",
+          "pc": "Player Characters",
+          "npc": "NPCs & Creatures",
           "journal": "Rules chapters",
           "work": "Sorcerous Works",
           "art": "Sorcerous Arts",
-          "house": "Houses"
+          "house": "Houses",
+          "holding": "Holdings & Units"
         },
         "fileOf": "File {n} of {total}, {name}:",
         "entries": "{count} entries",
         "remove": "Remove from this list",
         "otherRules": "This book uses different rules (d20), so its statistics can't be converted. Its chapters can still be imported as journals: tick Rules chapters.",
-        "scannedBook": "Most pages have no text layer, so this looks like a scan. Use the Text & Files tab with OCR for the pages you need.",
+        "scannedBook": "Most pages have no text layer, so this looks like a scan. Set Scanned pages to read with OCR and load it again.",
         "missedNpc": "Stat blocks on p. {pages} were not turned into characters (often ships, army units or worked examples). Paste them into the Text & Files tab if you need them.",
         "missedPoison": "Poison rules on p. {pages} were not turned into items."
       }

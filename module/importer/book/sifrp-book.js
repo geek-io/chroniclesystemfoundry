@@ -16,6 +16,8 @@ import {
 } from "./book-common.js";
 
 import {findStatBlocks} from "./stat-blocks.js";
+import {findSheets} from "./sheets.js";
+import {findDomainDrawbacks, findGear, findHoldings, findVenoms} from "./holdings.js";
 import {addMissing, findArts, findHouses, findQualities, findWorks} from "./patterns.js";
 
 export {fixCase, nameKey};
@@ -23,6 +25,13 @@ export {fixCase, nameKey};
 /* ------------------------------------------------------------------ books */
 
 export const BOOKS = [
+    {key: "cs-woodland-creatures", title: "Woodland Creatures", short: "Woodland Creatures", test: /woodland creatures/i},
+    {key: "cs-desert-threats", title: "Desert Threats", short: "Desert Threats", test: /desert threats/i},
+    {key: "cs-alpingast", title: "Mountain Terrors: Alpingast", short: "Alpingast", test: /alpingast/i},
+    {key: "cs-mountain-terrors", title: "Mountain Terrors", short: "Mountain Terrors", test: /mountain terrors/i},
+    {key: "cs-great-white-shark", title: "Coastal Creatures: Great White Shark", short: "Great White Shark", test: /great white shark/i},
+    {key: "cs-spark-to-powder", title: "Spark to Powder", short: "Spark to Powder", test: /spark to powder/i},
+    {key: "cs-out-of-strife", title: "Out of Strife, Prosperity", short: "Out of Strife", test: /out of strife/i},
     {key: "sifrp-campaign-guide", title: "SIFRP Campaign Guide", short: "Campaign Guide", test: /campaign guide/i},
     {key: "sifrp-wedding-knight", title: "Wedding Knight", short: "Wedding Knight", test: /wedding knight/i},
     {key: "sifrp-dragons-hoard", title: "Dragon's Hoard", short: "Dragon's Hoard", test: /dragon['’]?s hoard/i},
@@ -577,7 +586,7 @@ export function parsePoisons(doc, book) {
 
 /** Stat block text -> actor data using the system's stat block parser, with SIFRP armor lines read. */
 export function statBlockActor(entry) {
-    const {actor, warnings} = parseStatBlock(entry.text, {type: "npc", source: entry.source});
+    const {actor, warnings} = parseStatBlock(entry.text, {type: entry.kind === "pc" ? "character" : "npc", source: entry.source});
     if (!actor) return {actor, warnings};
     const armorLine = entry.text.split("\n").find((t) => /:\s*AR\s*\d/i.test(t));
     if (armorLine) {
@@ -590,10 +599,40 @@ export function statBlockActor(entry) {
     }
     const move = entry.text.match(/Movement:?\s*(\d+)/i);
     if (move) actor.flags.chroniclesystem.statBlock.movement = Number(move[1]);
+    for (const it of actor.items) it.name = it.name.replace(/(?<=[a-z]['’])S\b/g, "s");
+    if (entry.kind === "pc") return {actor: playerCharacter(actor, entry), warnings};
     if (entry.description) actor.system.npcNotes = entry.description + (actor.system.npcNotes ? `\n${actor.system.npcNotes}` : "");
     actor.system.npcKind = /\bCunning 1\b/.test(entry.text) && !/\b(Status|Persuasion|Deception|Language)\s+\d/.test(entry.text) ? "animal" : "npc";
     if (entry.role) actor.system.npcNotes = `<p><em>${escapeHtml(entry.role)}</em></p>` + (actor.system.npcNotes ?? "").replace(`<p>${escapeHtml(entry.role)}</p>`, "");
     return {actor, warnings};
+}
+
+/** Poisons with a page of their own, and venoms in a box beside a creature. */
+function readPoisons(doc, book) {
+    const listed = parsePoisons(doc, book);
+    return addMissing(addMissing(listed.filter((e) => e.effects), findVenoms(doc, book)), listed);
+}
+
+/** Move what a character sheet says into the fields a player character has. */
+function playerCharacter(actor, entry) {
+    const s = actor.system;
+    const d = entry.details ?? {};
+    const text = (t) => String(t).split(/\n+/).map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+    const age = {youth: 10, adolescent: 15, "young adult": 20, adult: 30, "middle-aged": 45, old: 60, venerable: 80}[entry.role?.match(/youth|adolescent|young adult|middle-aged|adult|old|venerable/i)?.[0].toLowerCase()];
+    delete s.npcNotes;
+    delete s.npcKind;
+    s.age = Number(String(d.age ?? "").match(/\d+/)?.[0]) || age || s.age || 0;
+    for (const k of ["gender", "house", "height", "weight", "eyeColor", "hairColor"]) if (d[k]) s[k] = d[k];
+    for (const k of ["mannerisms", "distinguishingFeatures", "allies", "enemies", "oaths", "heraldry", "portrait", "motto"]) if (d[k]) s[k] = text(d[k]);
+    s.personalHistory = [entry.role && `<p><em>${escapeHtml(entry.role)}</em></p>`, entry.description, d.retainers && `<p><strong>Retainers:</strong> ${escapeHtml(d.retainers)}</p>`,
+        `<p><em>${escapeHtml(entry.source)}</em></p>`].filter(Boolean).join("\n");
+    const coins = entry.text.match(/^Equipment: .*$/m)?.[0] ?? "";
+    const purse = (rx) => Number(coins.match(rx)?.[1]?.replace(",", "") ?? 0);
+    // carried weapons, armor and coins have places of their own
+    const placed = new Set(actor.items.filter((i) => i.type === "weapon" || i.type === "armor").map((i) => i.name.toLowerCase()));
+    actor.items = actor.items.filter((i) => i.type !== "equipment" || !(placed.has(i.name.toLowerCase()) || /^[\d,]+ (gold|silver|copper)/i.test(i.name)));
+    s.coins = {coppers: purse(/([\d,]+) copper/i), silvers: purse(/([\d,]+) silver/i), golds: purse(/([\d,]+) gold/i)};
+    return actor;
 }
 
 /* -------------------------------------------------------------- chapters */
@@ -676,7 +715,7 @@ export function bookReport(doc, entries) {
     const d20 = count(/\b(Hit Dice|hit points?|Armor Class|Fort(itude)? sav|Will sav|Reflex sav|base attack|DC \d+|feats?\b)/i);
     const ours = count(/\b(Intrigue Defense|Combat Defense|Composure|bonus dice|test dice|degrees? of success|Destiny Points?|Animal Handling \d)/i);
     const have = (kind) => new Set(entries.filter((e) => e.kind === kind).map((e) => e.page));
-    const npc = have("npc");
+    const npc = new Set([...have("npc"), ...have("pc")]);
     const poison = have("poison");
     const missed = [];
     const scanned = [];
@@ -688,12 +727,12 @@ export function bookReport(doc, entries) {
         if (stats >= 2 && !near(npc)) missed.push({page: p.printed, what: "npc"});
         if (text.some((t) => /^virulence\s*:/i.test(t)) && !near(poison)) missed.push({page: p.printed, what: "poison"});
     }
-    return {scanned, missed, otherRules: d20 > 60 && d20 > ours * 3};
+    return {scanned, missed, blankSheets: doc.blankSheets ?? 0, otherRules: d20 > 60 && d20 > ours * 3};
 }
 
 /* ------------------------------------------------------------------ book */
 
-export const KINDS = ["benefit", "drawback", "weapon", "armor", "equipment", "poison", "work", "art", "npc", "house", "journal"];
+export const KINDS = ["benefit", "drawback", "weapon", "armor", "equipment", "poison", "work", "art", "holding", "pc", "npc", "house", "journal"];
 
 /**
  * Read everything a book offers.
@@ -708,15 +747,20 @@ export function parseBook(doc, book, {kinds = KINDS} = {}) {
     const costs = parseCostTables(doc);
     const out = [];
     if (want.has("benefit") || want.has("drawback")) out.push(...addMissing(parseQualities(doc, book), findQualities(doc, book)).filter((e) => want.has(e.kind)));
-    const weapons = want.has("weapon") || want.has("equipment") ? parseWeapons(doc, book, costs) : [];
-    const armor = want.has("armor") || want.has("equipment") ? parseArmor(doc, book, costs) : [];
+    const gear = findGear(doc, book);
+    const gearOf = (kind) => gear.filter((e) => e.kind === kind);
+    const weapons = want.has("weapon") || want.has("equipment") ? addMissing(parseWeapons(doc, book, costs), gearOf("weapon")) : [];
+    const armor = want.has("armor") || want.has("equipment") ? addMissing(parseArmor(doc, book, costs), gearOf("armor")) : [];
+    if (want.has("holding")) out.push(...addMissing(findHoldings(doc, book), [...findDomainDrawbacks(doc, book), ...gearOf("holding")]));
     if (want.has("weapon")) out.push(...weapons);
     if (want.has("armor")) out.push(...armor);
-    const poisons = want.has("poison") || want.has("equipment") ? parsePoisons(doc, book) : [];
+    const poisons = want.has("poison") || want.has("equipment") ? readPoisons(doc, book) : [];
     if (want.has("poison")) out.push(...poisons);
     if (want.has("equipment")) {
         const exclude = new Set([...weapons, ...armor, ...poisons].map((e) => nameKey(e.name)));
-        out.push(...parseEquipment(doc, book, {exclude}));
+        // tables already read cell by cell are not read again as lists of goods
+        const tables = new Set(gear.map((e) => e.page));
+        out.push(...addMissing(gearOf("equipment"), parseEquipment(doc, book, {exclude}).filter((e) => !tables.has(e.page))));
     }
     if (want.has("work") || want.has("art")) {
         const works = findWorks(doc, book);
@@ -724,7 +768,11 @@ export function parseBook(doc, book, {kinds = KINDS} = {}) {
         if (want.has("art")) out.push(...findArts(doc, book, works));
     }
     if (want.has("house")) out.push(...findHouses(doc, book));
-    if (want.has("npc")) out.push(...findStatBlocks(doc, book));
+    if (want.has("npc") || want.has("pc")) {
+        const sheets = findSheets(doc, book);
+        out.push(...[...sheets.entries, ...findStatBlocks(doc, book, sheets.pages)].filter((e) => want.has(e.kind)));
+        doc.blankSheets = sheets.blank;
+    }
     if (want.has("journal")) out.push(...parseChapters(doc, book));
     return out;
 }

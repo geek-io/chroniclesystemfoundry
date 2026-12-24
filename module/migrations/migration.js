@@ -87,3 +87,14 @@ async function task1400() {
 }
 
 registerTask("14.0.0", task1400);
+
+/** 14.3.0 — Houses imported by 14.0.2 to 14.2.0 kept their history, as HTML, in the plain-text Defense note. */
+async function task1430() {
+    for (const actor of game.actors) {
+        const note = actor._source.system?.defense?.description ?? "";
+        if (actor.type !== "house" || !/^\s*<(ul|p)>/i.test(note)) continue;
+        await actor.update({"system.history": actor._source.system.history || note, "system.defense.description": ""});
+    }
+}
+
+registerTask("14.3.0", task1430);

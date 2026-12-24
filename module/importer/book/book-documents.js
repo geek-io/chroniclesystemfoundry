@@ -18,7 +18,9 @@ export const KIND_INFO = {
     poison: {label: "Poisons", docType: "Item", itemType: "poison", img: "icons/svg/poison.svg"},
     work: {label: "Sorcerous Works", docType: "Item", itemType: "work", img: "icons/svg/book.svg"},
     art: {label: "Sorcerous Arts", docType: "Item", itemType: "art", img: "icons/svg/aura.svg"},
+    holding: {label: "Holdings", docType: "Item", itemType: "holding", img: "icons/svg/house.svg"},
     house: {label: "Houses", docType: "Actor", img: "icons/svg/castle.svg"},
+    pc: {label: "Player Characters", docType: "Actor", img: "icons/svg/mystery-man.svg"},
     npc: {label: "Characters & Creatures", docType: "Actor", img: "icons/svg/mystery-man.svg"},
     journal: {label: "Rules", docType: "JournalEntry", img: "icons/svg/book.svg"}
 };
@@ -67,6 +69,8 @@ export function itemData(entry, book) {
         Object.assign(doc.system.ritual, {alignment: entry.alignment ?? "", invocation: entry.invocation ?? "", unleashing: entry.unleashing ?? ""});
     }
     if (entry.kind === "art") Object.assign(doc.system, {tools: entry.tools ?? "", initiation: entry.initiation ?? "", workList: (entry.works ?? []).map((name) => ({name}))});
+    if (entry.kind === "holding") Object.assign(doc.system, {fortuneDice: entry.fortuneDice ?? "", fortuneModifier: entry.fortuneModifier ?? 0});
+    if (entry.kind === "weapon" && entry.range) doc.system.range = entry.range;
     if (entry.kind === "equipment" && entry.category) doc.system.type = entry.category;
     if (entry.kind === "benefit") doc.system.categories = entry.categories ?? "";
     doc.flags = flags(book, entry);
@@ -79,7 +83,7 @@ export function actorData(entry, book) {
     if (!actor) return {actor: null, warnings};
     actor.name = entry.name;
     actor.system.source = entry.source;
-    actor.prototypeToken = {name: entry.name, actorLink: false, disposition: actor.system.npcKind === "animal" ? 0 : -1};
+    actor.prototypeToken = entry.kind === "pc" ? {name: entry.name, actorLink: true, disposition: 1} : {name: entry.name, actorLink: false, disposition: actor.system.npcKind === "animal" ? 0 : -1};
     actor.flags = foundryMerge(actor.flags ?? {}, flags(book, entry));
     return {actor, warnings};
 }
@@ -93,7 +97,8 @@ export function houseData(entry, book) {
         name: entry.name, type: "house", img: KIND_INFO.house.img,
         system: {
             realm: entry.realm ?? "", liege: entry.liege ?? "", motto: entry.motto ?? "",
-            defense: {...resource(), description: `<ul>${facts}</ul>\n${entry.description}\n<p><em>${escapeHtml(entry.source)}</em></p>`},
+            history: `${facts ? `<ul>${facts}</ul>` : ""}\n${entry.description}\n<p><em>${escapeHtml(entry.source)}</em></p>`,
+            defense: resource(),
             influence: resource(), lands: resource(), law: resource(), population: resource(), power: resource(), wealth: resource()
         },
         prototypeToken: {name: entry.name, actorLink: true, disposition: 0},
@@ -130,8 +135,10 @@ export function summarize(entry) {
         case "poison": return [entry.delivery, entry.virulence && `Virulence ${entry.virulence}`, entry.cost].filter(Boolean).join(" · ");
         case "work": return [entry.art, entry.workType, entry.test, entry.learning].filter(Boolean).join(" · ");
         case "art": return entry.works?.join(", ") ?? "";
+        case "holding": return [entry.resource && `${entry.resource.charAt(0).toUpperCase()}${entry.resource.slice(1)} ${entry.investment}`, entry.buildTime, entry.requirement && !/^none$/i.test(entry.requirement) && `Requires ${entry.requirement}`].filter(Boolean).join(" · ").slice(0, 140);
         case "house": return [entry.ranking, entry.castle, entry.arms, entry.motto && `“${entry.motto}”`].filter(Boolean).join(" · ").slice(0, 140);
-        case "npc": return [entry.role, entry.text.split("\n").slice(entry.role ? 2 : 1, entry.role ? 3 : 2).join("")].filter(Boolean).join(" · ").slice(0, 140);
+        case "pc":
+        case "npc": return [entry.role, entry.text.split("\n").find((t, i) => i && /[a-z] \d/i.test(t)) ?? ""].filter(Boolean).join(" · ").slice(0, 140);
         case "journal": return `${entry.pages.length} pages`;
         default: return "";
     }

@@ -2,7 +2,7 @@
   "id": "chroniclesystem",
   "title": "Chronicle System (Unofficial)",
   "description": "An implementation of Green Ronin's Chronicle System, used by A Song of Ice and Fire Roleplaying (SIFRP) and Sword Chronicle. Updated for Foundry VTT v14 by the Geek IO Dev Team.",
-  "version": "14.2.0",
+  "version": "14.3.1",
   "compatibility": {
     "minimum": "13.346",
     "verified": "14.369"
@@ -582,7 +582,7 @@
   },
   "url": "https://github.com/geek-io/chroniclesystemfoundry",
   "manifest": "https://github.com/geek-io/chroniclesystemfoundry/releases/latest/download/system.json",
-  "download": "https://github.com/geek-io/chroniclesystemfoundry/releases/download/v14.2.0/chroniclesystem.zip",
+  "download": "https://github.com/geek-io/chroniclesystemfoundry/releases/download/v14.3.1/chroniclesystem.zip",
   "changelog": "https://github.com/geek-io/chroniclesystemfoundry/blob/master/CHANGELOG.md",
   "bugs": "https://github.com/geek-io/chroniclesystemfoundry/issues",
   "license": "ISC",

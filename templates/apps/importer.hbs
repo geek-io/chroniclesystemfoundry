@@ -9,11 +9,15 @@
         <p class="hint">{{localize "CS.importer.book.hint"}}</p>
         <div class="importer-options flexrow">
             <button type="button" data-action="loadBook" {{#if bookView.busy}}disabled{{/if}}><i class="fa-solid fa-book-open"></i> {{localize "CS.importer.book.load"}}</button>
-            <input type="file" class="hidden book-file" accept=".pdf,.json" multiple/>
+            <input type="file" class="hidden book-file" accept=".pdf,.json,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" multiple/>
             <label>{{localize "CS.importer.book.pages"}}</label>
             <input type="number" name="book.from" value="{{bookView.from}}" min="1" placeholder="1"/>
             <span>–</span>
             <input type="number" name="book.to" value="{{bookView.to}}" min="1" placeholder="{{localize "CS.importer.book.end"}}"/>
+        </div>
+        <div class="importer-options flexrow">
+            <label>{{localize "CS.importer.book.ocr"}}</label>
+            <select name="book.ocr">{{selectOptions bookView.ocrModes selected=bookView.ocr localize=true}}</select>
         </div>
         <p class="progress book-status">{{bookView.status}}</p>
         {{#if bookView.list}}
@@ -41,6 +45,12 @@
                 <label><input type="checkbox" name="book.skipExisting" {{checked bookView.skipExisting}}/> {{localize "CS.importer.book.skipExisting"}}</label>
                 <label><input type="checkbox" name="book.linkItems" {{checked bookView.linkItems}}/> {{localize "CS.importer.book.linkItems"}}</label>
             </div>
+            {{#if bookView.hasCharacters}}
+            <div class="importer-options flexrow">
+                <label>{{localize "CS.importer.book.characters"}}</label>
+                <select name="book.characters">{{selectOptions bookView.characterModes selected=bookView.characters localize=true}}</select>
+            </div>
+            {{/if}}
             <div class="book-groups">
                 {{#each bookView.groups as |g|}}
                     <div class="book-group {{#unless g.enabled}}disabled{{/unless}}" data-kind="{{g.kind}}">

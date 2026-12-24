@@ -45,6 +45,7 @@ function detailsFor(type, s) {
         case "weapon": return [String(s.specialty ?? "").replace(":", ": "), s.training ? `${s.training}B` : "", s.damage, qualityText(s.qualities)].filter(Boolean).join(" · ");
         case "armor": return `AR ${s.rating ?? 0} · AP ${s.penalty ?? 0} · Bulk ${s.bulk ?? 0}`;
         case "benefit": return [s.categories, s.requirements && `Requires ${s.requirements}`].filter(Boolean).join(" · ");
+        case "holding": return [s.resource && `${s.resource.charAt(0).toUpperCase()}${s.resource.slice(1)} ${s.investment ?? 0}`, s.buildTime].filter(Boolean).join(" · ");
         case "drawback": return s.requirements ? `Requires ${s.requirements}` : "";
         case "poison": return [s.delivery, s.virulence && `Virulence ${s.virulence}`].filter(Boolean).join(" · ");
         case "equipment": return [s.type, s.cost].filter(Boolean).join(" · ");

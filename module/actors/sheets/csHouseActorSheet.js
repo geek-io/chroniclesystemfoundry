@@ -28,6 +28,7 @@ export class CSHouseActorSheet extends CSActorSheet {
         header: {template: `${TEMPLATE_PATH}/houses/house-header.hbs`},
         tabs: {template: `${TEMPLATE_PATH}/partials/sheet-tabs.hbs`},
         resources: {template: `${TEMPLATE_PATH}/partials/tabs/resources-tab.hbs`, scrollable: [""]},
+        history: {template: `${TEMPLATE_PATH}/partials/tabs/history-tab.hbs`, scrollable: [""]},
         events: {template: `${TEMPLATE_PATH}/partials/tabs/events-tab.hbs`, scrollable: [""]},
         members: {template: `${TEMPLATE_PATH}/partials/tabs/members-tab.hbs`, scrollable: [""]},
         holdings: {template: `${TEMPLATE_PATH}/partials/tabs/holdings-tab.hbs`, scrollable: [""]}
@@ -37,6 +38,7 @@ export class CSHouseActorSheet extends CSActorSheet {
         primary: {
             tabs: [
                 {id: "resources", label: "CS.sheets.house.resources.title"},
+                {id: "history", label: "CS.sheets.house.labels.history"},
                 {id: "events", label: "CS.sheets.house.events.title"},
                 {id: "members", label: "CS.sheets.house.labels.members"},
                 {id: "holdings", label: "CS.sheets.house.holdings.title"}
@@ -56,8 +58,21 @@ export class CSHouseActorSheet extends CSActorSheet {
         this._prepareRolesData(house);
         this._prepareFortuneData(house);
 
+        // Houses imported with 14.0.2 to 14.2.0 kept their history in the Defense note, which shows plain text.
+        const misplaced = CSHouseActorSheet.misplacedHistory(actor.system);
+        if (misplaced) {
+            house.history ||= misplaced;
+            house.defense.description = "";
+        }
+        context.enriched = {...context.enriched, history: await SystemUtils.enrich(house.history, {relativeTo: actor, secrets: actor.isOwner})};
         context.house = house;
         return context;
+    }
+
+    /** History text that an earlier import stored in the Defense resource's note, or "". */
+    static misplacedHistory(system) {
+        const note = system.defense?.description ?? "";
+        return /^\s*<(ul|p)>/i.test(note) ? note : "";
     }
 
     _prepareRolesData(house) {
@@ -135,7 +150,11 @@ export class CSHouseActorSheet extends CSActorSheet {
         const resourceId = target.dataset.id;
         const resourceName = target.dataset.name;
         if (!resourceId || !resourceName) return;
-        const data = this.actor.system[resourceId];
+        const data = {...this.actor.system[resourceId]};
+        if (resourceId === "defense" && CSHouseActorSheet.misplacedHistory(this.actor.system)) {
+            await this.actor.update({"system.history": this.actor.system.history || data.description, "system.defense.description": ""});
+            data.description = "";
+        }
         const content = await SystemUtils.renderTemplate(CSConstants.Templates.Dialogs.HOUSE_RESOURCE_EDITOR, {
             startingValue: data.startingValue,
             description: data.description,

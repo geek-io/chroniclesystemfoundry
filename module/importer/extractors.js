@@ -1,17 +1,13 @@
 /**
- * Text extraction for the importer: PDF text layers (pdf.js) and OCR (Tesseract.js).
- * pdf.js ships with the system; Tesseract is large, so it is loaded from a CDN the first time OCR is
- * needed, only on the computer of the user running the import. Nothing is uploaded anywhere.
+ * Text extraction for the Text & Files tab: PDF text layers (pdf.js) and OCR (Tesseract). Both ship with the
+ * system and run in the browser of the user doing the import. Nothing is uploaded anywhere.
  */
+import {imageJob, ocrPlainText, pdfPageJob} from "./book/ocr.js";
 import {loadPdfJs as loadBundledPdfJs} from "./book/pdf-reader.js";
 
 export const PDFJS_VERSION = "4.10.38";
-export const TESSERACT_VERSION = "5.1.1";
 const PDFJS_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.min.mjs`;
 const PDFJS_WORKER_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/pdf.worker.min.mjs`;
-const TESSERACT_URL = `https://cdn.jsdelivr.net/npm/tesseract.js@${TESSERACT_VERSION}/dist/tesseract.min.js`;
-
-let tesseractPromise;
 
 /** pdf.js ships with the system (lib/pdfjs); the jsDelivr copy is only a fallback. */
 export async function loadPdfJs() {
@@ -24,19 +20,6 @@ export async function loadPdfJs() {
     const lib = await import(PDFJS_URL);
     lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
     return lib;
-}
-
-export async function loadTesseract() {
-    if (globalThis.Tesseract?.createWorker) return globalThis.Tesseract;
-    tesseractPromise ??= new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = TESSERACT_URL;
-        script.async = true;
-        script.onload = () => (globalThis.Tesseract ? resolve(globalThis.Tesseract) : reject(new Error("Tesseract failed to load")));
-        script.onerror = () => reject(new Error(`Could not load OCR engine from ${TESSERACT_URL}`));
-        document.head.append(script);
-    });
-    return tesseractPromise;
 }
 
 /**
@@ -107,60 +90,37 @@ export function textItemsToLines(items, pageWidth) {
  * @param {object} [options]
  * @param {string} [options.pages]     Page range, e.g. "120-135".
  * @param {boolean} [options.ocr]      Run OCR on pages with no text layer.
- * @param {string} [options.language]  Tesseract language.
  * @param {Function} [options.onProgress]
  * @returns {Promise<string>}
  */
-export async function extractPdfText(buffer, {pages = "", ocr = true, language = "eng", onProgress = () => {}} = {}) {
+export async function extractPdfText(buffer, {pages = "", ocr = true, onProgress = () => {}} = {}) {
     const pdfjs = await loadPdfJs();
     const pdf = await pdfjs.getDocument({data: new Uint8Array(buffer)}).promise;
     const pageNumbers = parsePageRange(pages, pdf.numPages);
     const chunks = [];
-    let worker = null;
+    const textless = [];
     try {
         for (const [i, n] of pageNumbers.entries()) {
-            onProgress(`PDF page ${n} (${i + 1}/${pageNumbers.length})`);
+            onProgress(game.i18n.format("CS.importer.book.reading", {done: i + 1, total: pageNumbers.length}));
             const page = await pdf.getPage(n);
             const viewport = page.getViewport({scale: 1});
             const content = await page.getTextContent();
-            let text = textItemsToLines(content.items, viewport.width);
-            if (text.replace(/\s/g, "").length < 40 && ocr) {
-                const Tesseract = await loadTesseract();
-                worker ??= await Tesseract.createWorker(language);
-                const scaled = page.getViewport({scale: 2});
-                const canvas = document.createElement("canvas");
-                canvas.width = scaled.width;
-                canvas.height = scaled.height;
-                await page.render({canvasContext: canvas.getContext("2d"), viewport: scaled}).promise;
-                onProgress(`OCR page ${n} (${i + 1}/${pageNumbers.length})`);
-                const {data} = await worker.recognize(canvas);
-                text = data.text;
-            }
-            chunks.push(`\n--- page ${n} ---\n${text}`);
+            const text = textItemsToLines(content.items, viewport.width);
+            if (text.replace(/\s/g, "").length < 40 && ocr) textless.push({at: chunks.length, n});
+            chunks.push(text);
+        }
+        if (textless.length) {
+            const read = await ocrPlainText(textless.map((t) => pdfPageJob(pdf, t.n)), (done, total) => onProgress(game.i18n.format("CS.importer.book.readingOcr", {done, total})));
+            textless.forEach((t, i) => (chunks[t.at] = read[i]));
         }
     } finally {
-        await worker?.terminate();
         await pdf.destroy?.();
     }
-    return chunks.join("\n").replace(/^\n--- page \d+ ---\n/, "");
+    return chunks.map((text, i) => `\n--- page ${pageNumbers[i]} ---\n${text}`).join("\n").replace(/^\n--- page \d+ ---\n/, "");
 }
 
-/**
- * OCR an image file or canvas.
- * @param {Blob|HTMLCanvasElement|string} image
- * @returns {Promise<string>}
- */
-export async function ocrImage(image, {language = "eng", onProgress = () => {}} = {}) {
-    const Tesseract = await loadTesseract();
-    const worker = await Tesseract.createWorker(language, 1, {
-        logger: (m) => {
-            if (m.status && typeof m.progress === "number") onProgress(`${m.status} ${Math.round(m.progress * 100)}%`);
-        }
-    });
-    try {
-        const {data} = await worker.recognize(image);
-        return data.text;
-    } finally {
-        await worker.terminate();
-    }
+/** OCR an image file to text. */
+export async function ocrImage(file, {onProgress = () => {}} = {}) {
+    const [text] = await ocrPlainText([imageJob(file, 1)], (done, total) => onProgress(game.i18n.format("CS.importer.book.readingOcr", {done, total})));
+    return text;
 }

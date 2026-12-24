@@ -3,6 +3,8 @@
  * layout.buildDocument() understands. Also accepts a page-model JSON made by tools/book/pdf-model.mjs.
  * Adapted from geek-io/rqgimporterfoundry (MIT).
  */
+import { imageJob, ocrPages, pdfPageJob } from "./ocr.js";
+
 const SYSTEM_ID = "chroniclesystem";
 const MODULE_ID = SYSTEM_ID;
 
@@ -95,7 +97,7 @@ const ITALIC_RE = { test: (n) => /italic|oblique|it$|^it/i.test(styleOf(n)) || /
  * @param {ArrayBuffer} data PDF bytes
  * @param {{from?: number, to?: number, detectFonts?: boolean, onProgress?: Function, signal?: {cancelled: boolean}}} opts
  */
-export async function readPdf(data, { from = 1, to = Infinity, detectFonts = true, onProgress, signal, pdfjs: lib } = {}) {
+export async function readPdf(data, { from = 1, to = Infinity, detectFonts = true, ocr = "never", onProgress, onOcr, signal, pdfjs: lib } = {}) {
   const pdfjs = lib ?? (await loadPdfJs());
   const task = pdfjs.getDocument({ verbosity: 0, data: new Uint8Array(data), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, fontExtraProperties: true });
   const pdf = await task.promise;
@@ -171,9 +173,25 @@ export async function readPdf(data, { from = 1, to = Infinity, detectFonts = tru
         i = j;
       }
     }
-    pages.push({ n, w: round1(vp.width), h: round1(vp.height), items });
+    const out = { n, w: round1(vp.width), h: round1(vp.height), items };
+    // fillable character sheets keep their answers in form fields
+    try {
+      const fields = {};
+      for (const a of await page.getAnnotations()) if (a.fieldName && (a.fieldValue || a.fieldType === "Tx")) fields[a.fieldName] = Array.isArray(a.fieldValue) ? a.fieldValue.join(", ") : a.fieldValue ?? "";
+      if (Object.keys(fields).length) out.fields = fields;
+    } catch {
+      /* no form */
+    }
+    pages.push(out);
     page.cleanup();
     onProgress?.(n - from + 1, last - from + 1);
+  }
+  // pages with no text: read them as pictures. In a book that has text elsewhere they are full-page art, so "auto"
+  // only reads them when they make up a good part of the file
+  const blank = pages.filter((p) => !p.fields && p.items.reduce((k, i) => k + i[0].length, 0) < 40);
+  if (blank.length && (ocr === "always" || (ocr === "auto" && blank.length >= pages.length * 0.4))) {
+    const read = await ocrPages(blank.map((p) => pdfPageJob(pdf, p.n)), onOcr);
+    for (const p of read) pages[pages.findIndex((x) => x.n === p.n)] = p;
   }
   try {
     await (pdf.destroy ? pdf.destroy() : task.destroy());
@@ -230,6 +248,15 @@ function respace(str, gs) {
 
 function round1(n) {
   return Math.round(n * 10) / 10;
+}
+
+export const isImage = (file) => /^image\//.test(file.type) || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name);
+
+/** Read pictures of pages into one page model, in file name order; each page remembers its file. */
+export async function readImagesToModel(files, { onOcr } = {}) {
+  const sorted = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+  const pages = await ocrPages(sorted.map((f, i) => imageJob(f, i + 1)), onOcr);
+  return { title: "", numPages: pages.length, pages, files: sorted.map((f) => f.name) };
 }
 
 /** Read a File (PDF or model JSON) into a page model. */

@@ -347,7 +347,7 @@ def house_actor(name, realm, liege, values, items, notes, page):
     system.update(realm=realm, liege=liege)
     for key, v in values.items():
         system[key]["startingValue"] = v
-    system["defense"]["description"] = notes
+    system["history"] = notes
     return finish_actor("sc-houses", name, "house", system, items, "icons/svg/castle.svg", disposition=0)
 
 
@@ -370,7 +370,7 @@ add("sc-houses", house_actor(margoth["name"], margoth["realm"], margoth["liege"]
 for (name, culture, de, inf, la, law, pop, pw, we, note) in DA.HOUSES:
     vals = dict(defense=de, influence=inf, lands=la, law=law, population=pop, power=pw, wealth=we)
     add("sc-houses", house_actor(f"House {name}" if not name.startswith(("10th", "Company", "Order")) else name, culture, "",
-                                 vals, [], html(f"A {culture} house of the Breachlands (The Shattered Era).", note,
+                                 vals, [], html(f"{'An' if culture[0] in 'AEIOU' else 'A'} {culture} house of the Breachlands (The Shattered Era).", note,
                                                 f"<em>{src(206)}. Resources are set just below the next category so the Narrator can raise them as the chronicle unfolds.</em>"), 206))
 
 # ------------------------------------------------------------------ Roll tables

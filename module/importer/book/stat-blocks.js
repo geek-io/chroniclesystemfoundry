@@ -19,7 +19,7 @@ const STAT = {
     health: /\bHealth\s*:?\s+(\d+)/i,
     composure: /\bComposure\s*:?\s+(\d+)/i
 };
-const OTHER = /\bAR\s*\d|\bAP\s*[–−-]?\d|\bMove(?:ment)?\s*:?\s*\d|\bSprint\s*\d|\bDestiny(?:\s+Points?)?\s*:?\s+\d|\bBulk\s+\d|\bArmou?r\s*:\s*None|\bDefen[cs]e\s+(?:\(.*\)\s*)?Defen[cs]e/i;
+const OTHER = /\bAR\s*\d|\bAP\s*[–−-]?\d|\bMove(?:ment)?\s*:?\s*\d|\bSprint\s*\d|\bDestiny(?:\s+Points?)?\s*:?\s+\d|\bBulk\s+\d|\bArmou?r\s*:\s*(?:None|varies)|\bDefen[cs]e\s+(?:\(.*\)\s*)?Defen[cs]e/i;
 const LABEL = /^(benefits?|drawbacks?|qualities|(?:other|personal)\s+gear|gear|equipment|possessions|other)\s*:|^(personal)\s+(?=[a-z])(?!gear\b)/i;
 const HEAD = {abilities: /^abilities$/, attributes: /^attributes$/, arms: /^(arms|weapons)(&|and)?(armou?r)?$/, qualities: /^qualities$/};
 /** Lower-case words that belong in stat blocks; anything else in quantity means running prose. */
@@ -87,6 +87,7 @@ function findRuns(doc, L) {
                 last = j;
                 continue;
             }
+            if (sawStats && l.fam !== doc.stats.bodyFamily && isHeading(doc, l) && kinds[j + 1] === "ability" && lines.some((x) => DICE.test(x.text))) break;
             if (isHeading(doc, l) && !(prev && l.size <= prev.size + 0.1)) break;
             const sameFlow = prev && prev.page === l.page && prev.col === l.col;
             const gap = sameFlow ? l.y - prev.y : 0;
@@ -161,7 +162,7 @@ const joinCells = (parts) => parts.map((p) => cleanText(p)).filter(Boolean).redu
 }, "");
 
 /** "Agility 3 (Quickness 1B)", with specialties from parentheses or from a table's second column. */
-function abilityText(lines) {
+export function abilityText(lines) {
     const rows = lines.filter((l) => ABILITY.test(l.text));
     const oneEach = rows.filter((l) => (l.text.match(new RegExp(ABILITY.source, "gi")) ?? []).length === 1 && !/\(.*\dB/.test(l.text)).length;
     const table = rows.length >= 3 && oneEach >= rows.length * 0.75;
@@ -177,6 +178,8 @@ function abilityText(lines) {
         }).join(", ");
     } else joined = dehyphen(lines.map((l) => l.text).join(" "));
     joined = fixSmallCaps(joined);
+    // misprints: "Agility 4, (Dodge 2B)" and a list of specialties that is never closed before the next ability
+    joined = joined.replace(/\(\s*,\s*/g, "(").replace(/(\d),\s*\(/g, "$1 (").replace(new RegExp(`(\\([^()]*\\dB)\\s*,\\s*(?=(?:${ABILITY_RX})\\s+\\d)`, "gi"), "$1), ");
     const out = [];
     const rx = new RegExp(`\\b(${ABILITY_RX})\\s*(?:\\(([^)]*)\\)\\s*)?(\\d+)\\s*(?:\\(((?:[^()]|\\([^()]*\\))*)\\)?)?`, "gi");
     for (const m of joined.matchAll(rx)) {
@@ -187,7 +190,7 @@ function abilityText(lines) {
 }
 
 /** One line per attack: "Longsword 4D+1B 5 damage Fast, Reach 1". */
-function attackLines(lines) {
+export function attackLines(lines) {
     const rows = lines.filter((l) => DICE.test(l.text));
     const frags = attachFragments(rows, lines.filter((l) => !rows.includes(l)), 15);
     return rows.map((r) => {
@@ -379,7 +382,7 @@ function wrappedName(doc, a, b) {
 }
 
 /** Words of a line with touching fragments joined (small caps are often set as separate runs). */
-function gluedWords(l, gap = 0.12) {
+export function gluedWords(l, gap = 0.12) {
     const out = [];
     for (const w of l.words ?? []) {
         const p = out.at(-1);
@@ -414,9 +417,9 @@ function lineText(l) {
 
 /**
  * Every stat block in the book.
- * @returns {object[]} npc entries {kind, name, role, text, description, page, source, chapter}
+ * @returns {object[]} npc and pc entries {kind, name, role, text, description, page, source, chapter}
  */
-export function findStatBlocks(doc, book) {
+export function findStatBlocks(doc, book, skipPages = new Set()) {
     const L = withChapters(doc);
     const original = new Map();
     for (const l of L) {
@@ -456,7 +459,7 @@ export function findStatBlocks(doc, book) {
         const lines = canonical(run);
         if (!/^[A-Z][A-Za-z ]+ \d/.test(lines[0] ?? "") || !new RegExp(`^(${ABILITY_RX}) \\d`).test(lines[0])) continue; // no abilities: a ship, a unit or an example
         // fillable character sheets are laid out as forms; the same characters appear as plain blocks elsewhere
-        if (forms.has(run.lines[0].page)) continue;
+        if (forms.has(run.lines[0].page) || skipPages.has(run.lines[0].page)) continue;
         const finalName = repairName(name, headings, run) || `Unnamed (p. ${run.lines[0].printed})`;
         const key = nameKey(finalName);
         // description: text under the character's own heading nearby, or the paragraphs right after the block
@@ -477,7 +480,8 @@ export function findStatBlocks(doc, book) {
         if (!desc.length && head && run.start - head.idx > 1) desc = L.slice(head.idx + 1, run.start).filter((l) => isBody(doc, l));
         if (!desc.length) desc = collect(run.end + 1, doc.stats.bodySize * 1.1);
         out.push({
-            kind: "npc", name: finalName, role, text: [finalName, role, ...lines].filter(Boolean).join("\n"),
+            // archetype sheets and characters with an age line of their own are made for players
+            kind: title || /❂/.test(headText) || /pre-?generated|archetypes/i.test(run.lines[0].chapterInfo?.title ?? "") ? "pc" : "npc", name: finalName, role, text: [finalName, role, ...lines].filter(Boolean).join("\n"),
             description: desc.length ? paragraphs(doc, desc) : "", page: run.lines[0].printed, source: pageRef(book, run.lines[0]),
             chapter: run.lines[0].chapterInfo?.title ?? "", span: [run.start, run.end]
         });
@@ -512,7 +516,13 @@ function uniqueNames(entries) {
             continue;
         }
         const plain = e.name;
-        e.name = `${plain} (p. ${e.page})`;
+        // "Sand Manta, Sow" and "Sand Manta, Bull": told apart by what follows the name
+        const label = (x) => x.role && x.role.split(" ").length <= 2 && x.role !== (x === e ? same[0] : e).role;
+        if (same.length === 1 && label(e) && label(same[0]) && same[0].name === plain) {
+            same[0].text = same[0].text.replace(plain, `${plain}, ${same[0].role}`);
+            same[0].name = `${plain}, ${same[0].role}`;
+            e.name = `${plain}, ${e.role}`;
+        } else e.name = `${plain} (p. ${e.page})`;
         if (same.some((x) => x.name === e.name)) e.name = `${plain} (p. ${e.page}, ${same.length + 1})`;
         e.text = e.text.replace(plain, e.name);
         same.push(e);

@@ -88,6 +88,12 @@ export class BookWriter {
             old = game.collections.get(info.docType).filter((d) => d.getFlag(SYSTEM_ID, "bookKey") === this.book.key && d.getFlag(SYSTEM_ID, "kind") === kind)
                 .map((d) => d.id);
         }
+        // pictures arrive a few at a time: only replace what has the same name
+        if (this.book.merge) {
+            const names = new Set(datas.map((d) => d.name.toLowerCase()));
+            const collection = pack?.index ?? game.collections.get(info.docType);
+            old = old.filter((id) => names.has(collection.get(id)?.name.toLowerCase()));
+        }
         const opts = pack ? {pack: pack.collection} : {};
         for (let i = 0; i < old.length; i += CHUNK) await cls.deleteDocuments(old.slice(i, i + CHUNK), opts);
         this.summary.replaced += Math.min(old.length, datas.length);
@@ -98,6 +104,16 @@ export class BookWriter {
         }
         this.summary.created += created.length;
         return created;
+    }
+
+    /** Delete this book's compendium entries of a kind that have one of `names`, except those in `keep`. */
+    async #removeNamed(kind, names, keep) {
+        if (this.target !== "packs") return;
+        const pack = game.packs.get(`world.cs-${slugify(this.book.key)}-${slugify(KIND_INFO[kind].label)}`.slice(0, 66));
+        if (!pack) return;
+        const index = await pack.getIndex({fields: [`flags.${SYSTEM_ID}.bookKey`]});
+        const ids = index.filter((i) => i.flags?.[SYSTEM_ID]?.bookKey === this.book.key && names.has(i.name.toLowerCase()) && !keep.has(i.name.toLowerCase())).map((i) => i._id);
+        if (ids.length) await CONFIG[KIND_INFO[kind].docType].documentClass.deleteDocuments(ids, {pack: pack.collection});
     }
 
     /**
@@ -128,18 +144,22 @@ export class BookWriter {
             }
             if (datas.length) await this.#replace(kind, datas);
         }
-        if (byKind.has("npc")) {
+        for (const kind of ["pc", "npc"]) {
+            if (!byKind.has(kind)) continue;
             const datas = [];
-            for (const e of byKind.get("npc")) {
+            for (const e of byKind.get(kind)) {
                 const {actor, warnings} = actorData(e, this.book);
                 if (!actor) {
                     this.summary.warnings.push(`${e.name}: ${warnings.join("; ")}`);
                     continue;
                 }
                 if (this.linkItems) actor.items = await Promise.all(actor.items.map((it) => linkItem(it, bookItems, existing)));
+                if (kind === "pc") actor.items = await allAbilities(actor.items);
                 datas.push(actor);
             }
-            if (datas.length) await this.#replace("npc", datas);
+            if (datas.length) await this.#replace(kind, datas);
+            // a character imported before as the other type is not left behind
+            await this.#removeNamed(kind === "pc" ? "npc" : "pc", new Set(datas.map((d) => d.name.toLowerCase())), new Set((byKind.get(kind === "pc" ? "npc" : "pc") ?? []).map((e) => e.name.toLowerCase())));
         }
         if (byKind.has("house")) await this.#replace("house", byKind.get("house").map((e) => houseData(e, this.book)));
         if (byKind.has("journal")) {
@@ -159,6 +179,40 @@ export async function systemItemIndex() {
         for (const entry of await pack.getIndex({fields: ["type"]})) index.set(keyOf(entry.type, entry.name), {pack, id: entry._id});
     }
     return index;
+}
+
+/** Player characters carry every ability with its full list of specialties; those a sheet leaves out are at rank 2. */
+async function allAbilities(items) {
+    const pack = game.packs.get(`${SYSTEM_ID}.abilities`);
+    if (!pack) return items;
+    const rest = items.filter((i) => i.type !== "ability");
+    const own = items.filter((i) => i.type === "ability");
+    const used = new Set();
+    const out = [];
+    for (const doc of await pack.getDocuments()) {
+        const base = doc.toObject();
+        delete base._id;
+        base._stats = {compendiumSource: doc.uuid};
+        const have = own.filter((i) => i.name.toLowerCase() === base.name.toLowerCase());
+        if (!have.length) {
+            base.system.rating = 2;
+            out.push(base);
+            continue;
+        }
+        for (const item of have) {
+            used.add(item);
+            const data = foundry.utils.deepClone(base);
+            const specialties = [...(data.system.specialties ?? [])];
+            for (const s of item.system.specialties ?? []) {
+                const at = specialties.findIndex((x) => x.name.toLowerCase() === s.name.toLowerCase());
+                if (at >= 0) specialties[at] = {...specialties[at], ...s, name: specialties[at].name};
+                else specialties.push(s);
+            }
+            data.system = {...data.system, rating: item.system.rating, modifier: item.system.modifier ?? data.system.modifier, specialties};
+            out.push(data);
+        }
+    }
+    return [...out, ...own.filter((i) => !used.has(i)), ...rest];
 }
 
 /**

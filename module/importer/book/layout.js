@@ -7,6 +7,8 @@
  * Pure ES module: no Foundry globals, so it can be tested in Node.
  * Adapted from geek-io/rqgimporterfoundry (MIT).
  */
+import { repairGlyphs } from "./glyph-repair.js";
+
 
 export function familyOf(font) {
   if (!font) return "";
@@ -189,6 +191,7 @@ export function fixSmallCaps(text) {
  * @returns {{pages: object[], lines: object[], stats: object}}
  */
 export function buildDocument(model, { firstPage = 1, lastPage = Infinity } = {}) {
+  repairGlyphs(model);
   const famCount = {};
   const sizeCount = {};
   const pages = [];
@@ -295,7 +298,7 @@ export function buildDocument(model, { firstPage = 1, lastPage = Infinity } = {}
       // across both columns does not.
       const leftEnd = Math.max(...r.words.filter((w) => w.x1 <= gutter + 3).map((w) => w.x1), -Infinity);
       const rightStart = Math.min(...r.words.filter((w) => w.x1 > gutter + 3).map((w) => w.x), Infinity);
-      const sideBySide = bigBothSides && !straddles && rightStart - leftEnd > bodySize * 2.5;
+      const sideBySide = bigBothSides && !straddles && rightStart - leftEnd > bodySize * (p.ocr ? 1.2 : 2.5);
       const crosses = (bigBothSides && !sideBySide) || straddles;
       if (crosses) {
         segs.push({ col: -1, y: r.b ?? r.y, words: r.words });
@@ -305,6 +308,17 @@ export function buildDocument(model, { firstPage = 1, lastPage = Infinity } = {}
       const right = r.words.filter((w) => w.x1 > gutter + 3);
       if (left.length) segs.push({ col: 0, y: r.b ?? r.y, words: left });
       if (right.length) segs.push({ col: 1, y: r.b ?? r.y, words: right });
+    }
+    // Lines of the two columns that sit a hair apart are grouped as one row, which can leave the small capitals of a
+    // line behind in a row of their own: pieces of one column on the same baseline are one line
+    const foot = (s) => (s.foot ??= s.words.map((w) => w.y + w.size * 0.78).sort((a, b) => a - b)[Math.floor(s.words.length / 2)]);
+    for (let i = segs.length - 1; i > 0; i--) {
+      for (let j = i - 1; j >= Math.max(0, i - 4); j--) {
+        if (segs[j].col !== segs[i].col || segs[i].col === -1 || Math.abs(foot(segs[j]) - foot(segs[i])) > 0.7) continue;
+        segs[j].words = [...segs[j].words, ...segs[i].words];
+        segs.splice(i, 1);
+        break;
+      }
     }
     // Regions separated by spanning lines
     const spans = segs.filter((s) => s.col === -1).sort((a, b) => a.y - b.y);
@@ -325,7 +339,7 @@ export function buildDocument(model, { firstPage = 1, lastPage = Infinity } = {}
     }
     flushRegion(Infinity);
 
-    const pageObj = { n: p.n, w: p.w, h: p.h, printed, chapter, gutter, lines: [], raw: [], margins: [...header, ...footer] };
+    const pageObj = { n: p.n, w: p.w, h: p.h, printed, chapter, gutter, lines: [], raw: [], margins: [...header, ...footer], fields: p.fields, ocr: p.ocr };
     for (const s of ordered) {
       const line = makeLine(s.words, p, s.col);
       line.chapter = chapter;
