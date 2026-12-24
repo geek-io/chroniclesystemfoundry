@@ -21,7 +21,8 @@ CSConstants.Templates = {
         ROLL_MODIFIER: "systems/chroniclesystem/templates/dialogs/roll-modifier.hbs"
     },
     Apps: {
-        IMPORTER: "systems/chroniclesystem/templates/apps/importer.hbs"
+        IMPORTER: "systems/chroniclesystem/templates/apps/importer.hbs",
+        BROWSER: "systems/chroniclesystem/templates/apps/browser.hbs"
     }
 };
 

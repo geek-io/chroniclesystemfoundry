@@ -748,5 +748,61 @@ body.theme-dark .chroniclesystem,
 .chroniclesystem.cs-importer .progress { color: var(--cs-muted); font-style: italic; min-height: 1.2em; }
 .chroniclesystem.cs-importer .importer-footer { flex: 0 0 auto; gap: var(--cs-gap-m); }
 
-/* Sidebar button */
-.directory .header-actions .cs-open-importer { flex: 0 0 100%; }
+.chroniclesystem.cs-importer .importer-tabs { gap: 4px; flex: 0 0 auto; border-bottom: 2px solid var(--cs-primary); padding-bottom: 4px; }
+.chroniclesystem.cs-importer .importer-tabs button { background: var(--cs-tab); color: var(--cs-tab-text); border: none; font-weight: bold; }
+.chroniclesystem.cs-importer .importer-tabs button.active { background: var(--cs-primary); color: var(--cs-primary-text); }
+.chroniclesystem.cs-importer .importer-options input[type="number"] { flex: 0 0 70px; background: var(--cs-field); color: var(--cs-field-text); }
+.chroniclesystem.cs-importer .importer-options input.short { flex: 0 1 140px; }
+.chroniclesystem.cs-importer .book-file-name { margin: 0; color: var(--cs-muted); }
+.chroniclesystem.cs-importer .book-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--cs-border); background: var(--cs-panel); border-radius: 3px; flex: 0 0 auto; max-height: 300px; overflow-y: auto; }
+.chroniclesystem.cs-importer .book-list li { flex-wrap: nowrap; align-items: center; gap: var(--cs-gap-m); padding: 3px 6px; margin: 0; }
+.chroniclesystem.cs-importer .book-list li + li { border-top: 1px solid var(--cs-border); }
+.chroniclesystem.cs-importer .book-list li.active { background: var(--cs-tab); color: var(--cs-tab-text); font-weight: bold; }
+.chroniclesystem.cs-importer .book-list li.active .book-group-count { color: inherit; }
+.chroniclesystem.cs-importer .book-list a:first-child { flex: 1 1 auto; }
+.chroniclesystem.cs-importer .book-list .book-remove { flex: 0 0 20px; text-align: center; }
+.chroniclesystem.cs-importer .book-note { margin: 0; color: var(--cs-muted); }
+.chroniclesystem.cs-importer .book-groups { display: flex; flex-direction: column; gap: 4px; }
+.chroniclesystem.cs-importer .book-group { border: 1px solid var(--cs-border); background: var(--cs-panel); border-radius: 3px; }
+.chroniclesystem.cs-importer .book-group.disabled { opacity: 0.55; }
+.chroniclesystem.cs-importer .book-group header { align-items: center; gap: var(--cs-gap-m); padding: 3px 6px; }
+.chroniclesystem.cs-importer .book-group header input { flex: 0 0 auto; margin: 0; }
+.chroniclesystem.cs-importer .book-group-title { flex: 1 1 auto; font-weight: bold; }
+.chroniclesystem.cs-importer .book-group-count { flex: 0 0 auto; color: var(--cs-muted); }
+.chroniclesystem.cs-importer .book-entries { list-style: none; margin: 0; padding: 0 6px 4px; max-height: 260px; overflow-y: auto; }
+.chroniclesystem.cs-importer .book-entries li { flex-wrap: nowrap; align-items: center; gap: var(--cs-gap-m); border-top: 1px solid var(--cs-border); padding: 1px 0; }
+.chroniclesystem.cs-importer .book-entries input { flex: 0 0 auto; margin: 0; }
+.chroniclesystem.cs-importer .book-entry-name { flex: 0 0 32%; font-weight: bold; }
+.chroniclesystem.cs-importer .book-entry-summary { flex: 1 1 0; min-width: 0; color: var(--cs-muted); font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chroniclesystem.cs-importer .book-entry-page { flex: 0 0 48px; text-align: right; color: var(--cs-muted); font-size: 0.85em; }
+
+/* --------------------------------------------------------------------------
+   Compendium Browser
+   -------------------------------------------------------------------------- */
+.chroniclesystem.cs-browser .window-content { background: var(--cs-bg); color: var(--cs-text); overflow: hidden; padding: var(--cs-gap-l); }
+.chroniclesystem.cs-browser .browser-root { height: 100%; min-height: 0; gap: var(--cs-gap-m); }
+.chroniclesystem.cs-browser .browser-docs { flex: 0 0 auto; gap: 4px; border-bottom: 2px solid var(--cs-primary); padding-bottom: 4px; }
+.chroniclesystem.cs-browser .browser-docs button { background: var(--cs-tab); color: var(--cs-tab-text); border: none; font-weight: bold; }
+.chroniclesystem.cs-browser .browser-docs button.active { background: var(--cs-primary); color: var(--cs-primary-text); }
+.chroniclesystem.cs-browser .browser-filters { flex: 0 0 auto; display: grid; grid-template-columns: 2.2fr 1fr 1fr 1.2fr auto; gap: var(--cs-gap-m); align-items: end; }
+.chroniclesystem.cs-browser .browser-filters label { display: flex; flex-direction: column; gap: 2px; font-size: 0.85em; color: var(--cs-muted); min-width: 0; }
+.chroniclesystem.cs-browser .browser-filters input,
+.chroniclesystem.cs-browser .browser-filters select { background: var(--cs-field); color: var(--cs-field-text); width: 100%; }
+.chroniclesystem.cs-browser .browser-buttons { gap: 4px; }
+.chroniclesystem.cs-browser .browser-buttons button { flex: 0 0 32px; }
+.chroniclesystem.cs-browser .hint, .chroniclesystem.cs-browser .browser-count { flex: 0 0 auto; margin: 0; color: var(--cs-muted); font-size: 0.85em; }
+.chroniclesystem.cs-browser .warn { margin: 0; color: var(--cs-alert); }
+.chroniclesystem.cs-browser .browser-results { flex: 1 1 auto; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; border: 1px solid var(--cs-border); background: var(--cs-panel); }
+.chroniclesystem.cs-browser .browser-row { align-items: center; gap: var(--cs-gap-m); padding: 4px 6px; border-bottom: 1px solid var(--cs-border); cursor: grab; }
+.chroniclesystem.cs-browser .browser-row:hover { background: rgba(127, 127, 127, 0.12); }
+.chroniclesystem.cs-browser .browser-row img { flex: 0 0 36px; width: 36px; height: 36px; border: none; object-fit: cover; }
+.chroniclesystem.cs-browser .browser-entry { flex: 1 1 auto; min-width: 0; gap: 1px; }
+.chroniclesystem.cs-browser .browser-entry small { color: var(--cs-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chroniclesystem.cs-browser .browser-row-buttons { flex: 0 0 auto; gap: 4px; }
+.chroniclesystem.cs-browser .browser-row-buttons button { width: 30px; height: 28px; padding: 0; }
+.chroniclesystem.cs-browser .browser-empty { padding: var(--cs-gap-l); color: var(--cs-muted); }
+.chroniclesystem.cs-browser .browser-more { flex: 0 0 auto; }
+
+/* Sidebar buttons */
+.directory .header-actions .cs-open-importer,
+.directory .header-actions .cs-open-browser { flex: 1 1 45%; }

@@ -8,7 +8,7 @@
     "liege": "The Aglam Emperor",
     "defense": {
       "startingValue": 25,
-      "description": "<p>Lord Saith Margoth (50), Lord of Graylock; Vice-Lord Kethring (44), his spouse; Sage Pyrad, from the East; Dame Vanari (42), household knight and master-at-arms. 5 Influence is kept in reserve. Total House Fortune modifier –2 (Law –5, Population +0, Sage +3).</p><p><em>The worked example house of Chapter 5 (Sword Chronicle p. 82).</em></p>",
+      "description": "",
       "total": 0
     },
     "influence": {
@@ -50,7 +50,8 @@
       "family": [],
       "retainers": [],
       "servants": []
-    }
+    },
+    "history": "<p>Lord Saith Margoth (50), Lord of Graylock; Vice-Lord Kethring (44), his spouse; Sage Pyrad, from the East; Dame Vanari (42), household knight and master-at-arms. 5 Influence is kept in reserve. Total House Fortune modifier –2 (Law –5, Population +0, Sage +3).</p><p><em>The worked example house of Chapter 5 (Sword Chronicle p. 82).</em></p>"
   },
   "items": [
     {

@@ -8,7 +8,7 @@
     "liege": "",
     "defense": {
       "startingValue": 20,
-      "description": "<p>A Elf house of the Breachlands (The Shattered Era).</p><p><em>Sword Chronicle p. 206. Resources are set just below the next category so the Narrator can raise them as the chronicle unfolds.</em></p>",
+      "description": "",
       "total": 0
     },
     "influence": {
@@ -50,7 +50,8 @@
       "family": [],
       "retainers": [],
       "servants": []
-    }
+    },
+    "history": "<p>An Elf house of the Breachlands (The Shattered Era).</p><p><em>Sword Chronicle p. 206. Resources are set just below the next category so the Narrator can raise them as the chronicle unfolds.</em></p>"
   },
   "items": [],
   "effects": [],

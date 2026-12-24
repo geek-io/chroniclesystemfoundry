@@ -1,0 +1,47 @@
+<section class="browser-root flexcol">
+    <nav class="browser-docs flexrow">
+        {{#each docTabs as |tab|}}
+            <button type="button" class="{{#if tab.active}}active{{/if}}" data-action="setDoc" data-doc="{{tab.id}}">{{localize tab.label}}</button>
+        {{/each}}
+    </nav>
+    <div class="browser-filters">
+        <label class="browser-search">{{localize "CS.browser.search"}}
+            <input data-filter="query" type="search" value="{{filters.query}}" placeholder="{{localize "CS.browser.searchPlaceholder"}}"/>
+        </label>
+        <label>{{localize "CS.importer.type"}}
+            <select data-filter="type"><option value="">{{localize "CS.browser.allTypes"}}</option>{{selectOptions types selected=filters.type}}</select>
+        </label>
+        <label>{{localize "CS.browser.book"}}
+            <select data-filter="book"><option value="">{{localize "CS.browser.allBooks"}}</option>{{selectOptions books selected=filters.book}}</select>
+        </label>
+        <label>{{localize "CS.browser.source"}}
+            <select data-filter="source"><option value="">{{localize "CS.browser.allSources"}}</option>{{selectOptions sources selected=filters.source}}</select>
+        </label>
+        <div class="browser-buttons flexrow">
+            <button type="button" data-action="clearFilters" data-tooltip="CS.browser.clear"><i class="fa-solid fa-filter-circle-xmark"></i></button>
+            <button type="button" data-action="refresh" data-tooltip="CS.browser.refresh"><i class="fa-solid fa-rotate"></i></button>
+        </div>
+    </div>
+    <p class="hint">{{localize "CS.browser.hint"}}</p>
+    <p class="browser-count">{{localize "CS.browser.count" shown=shown count=count}}</p>
+    {{#if failures}}<p class="warn"><i class="fa-solid fa-triangle-exclamation"></i> {{localize "CS.browser.failures"}} {{failures}}</p>{{/if}}
+    <ol class="browser-results">
+        {{#each rows}}
+            <li class="browser-row flexrow" draggable="true" data-uuid="{{uuid}}" data-doc="{{docName}}">
+                <img src="{{img}}" alt="" loading="lazy"/>
+                <div class="browser-entry flexcol">
+                    <strong>{{name}}</strong>
+                    <small>{{typeLabel}}{{#if details}} · {{details}}{{/if}}</small>
+                    <small class="browser-source">{{#if page}}{{page}} · {{/if}}{{source}}</small>
+                </div>
+                <div class="browser-row-buttons flexrow">
+                    {{#unless inWorld}}{{#if @root.canCreate}}<button type="button" data-action="importDoc" data-tooltip="CS.browser.import"><i class="fa-solid fa-download"></i></button>{{/if}}{{/unless}}
+                    <button type="button" data-action="inspect" data-tooltip="CS.browser.view"><i class="fa-solid fa-eye"></i></button>
+                </div>
+            </li>
+        {{else}}
+            <li class="browser-empty">{{localize "CS.browser.empty"}}</li>
+        {{/each}}
+    </ol>
+    {{#if more}}<button type="button" class="browser-more" data-action="more">{{localize "CS.browser.more"}}</button>{{/if}}
+</section>

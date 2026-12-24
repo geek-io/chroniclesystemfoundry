@@ -1,5 +1,103 @@
 # Change Log
 
+## 14.3.1
+
+**Importer: more books**
+- Now reads the Chronicle System PDFs: Woodland Creatures, Desert Threats, Mountain Terrors, Mountain Terrors: Alpingast, Coastal Creatures: Great White Shark, Spark to Powder, and Out of Strife, Prosperity.
+- New type, Holdings & Units: holdings with their cost, build time, requirements and House Fortunes bonus. Covers Out of Strife, Spark to Powder, the Corebook, Sword Chronicle, Night's Watch and Chronicle of Sorcery.
+- Black powder: guns, bombs, cannons, armor, ammunition, and land and naval units, plus their benefits and drawbacks.
+- Siege weapons from the Corebook.
+- Creature venoms are imported as poisons. Domain drawbacks from the creature books are imported as holdings.
+
+**Importer: fixes for every book**
+- Fixed lines being split when the two columns of a page don't quite line up. This recovers houses that were missed (nine in the Campaign Guide alone), missing arms, mottos and castles, poison details, and Health and Defense on some characters.
+- Repairs PDFs with a scrambled font, where words came out as symbols (Mountain Terrors).
+- Creatures that share a name are told apart by their type, such as Sand Manta, Sow and Sand Manta, Bull.
+
+Import your books again to pick up what was missed.
+
+## 14.3.0
+
+**Importer: images and scans (OCR)**
+- The Book tab now takes pictures (PNG, JPG, WebP, GIF, BMP, AVIF) as well as PDFs. Pictures chosen together are read as one set and go into an "Imported Images" compendium.
+- Scanned PDFs are read with OCR. The new Scanned pages option can force OCR for every page without text, or skip it.
+- The OCR engine now ships with the system, so it needs no internet. The Text & Files tab uses it too.
+- OCR can misread small print. The importer says when it was used and lists abilities whose rank it could not read, so check the numbers against the page.
+
+**Importer: player characters**
+- Pre-made characters, archetypes and character sheets now become player characters instead of NPCs.
+- Reads the official two-page character sheet: filled in on screen, or as a picture. Appearance, history, allies, oaths and motto are filled in as well. These go into a "Character Sheets" or "Imported Images" compendium.
+- Reads the pre-made characters printed in the Corebook (which were skipped before) and in the Quickstart (which lost their weapons).
+- Imported player characters have all 19 abilities with their specialties.
+- New option: import characters as found, all as player characters, or all as NPCs.
+
+**Houses**
+- Fixed imported houses showing raw HTML in the Defense note. Houses now have a History tab. Houses already in your world are moved over when the world loads.
+- Fixed the chapter title being used as a house's realm.
+- The Sword Chronicle houses compendium has the same fixes.
+
+Import a book again to get its player characters and corrected houses.
+
+## 14.2.0 — The importer reads the whole SIFRP line
+
+The book importer now recognises content by its wording instead of one book's layout, so books it has never seen before should work too.
+
+### Added
+- **Load several books at once.** Pick any number of PDFs, switch between them in the list, untick what you don't want, and import them all with one button. A file that can't be read no longer stops the others.
+- **Tested on nine books.** What the importer finds in each, besides the rules chapters:
+  - *A Song of Ice and Fire Roleplaying*: 91 characters and creatures, 118 benefits, 35 drawbacks, 58 weapons, 15 armor, 74 goods, 16 poisons and 36 houses.
+  - *Campaign Guide*: 67 characters and 334 noble houses.
+  - *Night's Watch*: 40 characters and creatures, 19 benefits, 6 drawbacks and 10 trade goods.
+  - *Dragon's Hoard*: 59 characters and 1 poison.
+  - *Peril at King's Landing*: 50 characters and 35 houses.
+  - *Wedding Knight*: 4 characters and creatures.
+  - *Chronicle of Sorcery*: 17 benefits, 7 drawbacks and 12 sorcerous Works.
+  - *Quickstart*: 7 characters, 28 weapons and 10 armor.
+  - *Sword Chronicle*: 28 characters and creatures, 128 benefits, 42 drawbacks, 58 weapons, 15 armor, 70 goods, 8 poisons, 17 Works and 3 Arts.
+- **Noble houses** become House actors with their ranking, lands, castle, arms, motto and history. Resources are left at 0 for the Narrator to set.
+- **Sorcerous Works and Arts** become items with their test, learning time and difficulty, price, resonances and ritual steps.
+- **Archetype sheets** (Anointed Knight, Godsworn, Captured Poacher and so on) are read as characters.
+- **Notes on what was not read.** After loading a book, the importer lists the pages with stat blocks or poisons it could not use, and says when a book looks like a scan or uses different rules.
+- The d20 *A Game of Thrones* is recognised. Its statistics use other rules and are not converted, but its chapters can be imported as journals.
+
+### Improved
+- Stat blocks keep natural armor, wrapped weapon rows, benefits, drawbacks and gear. Name and role are separated ("Dag Moleskin", Innkeeper).
+- Shadowed headings are no longer read twice, page numbers in *Sword Chronicle* are right, and small-caps text is set in normal case.
+- Purchase stamps printed on PDF pages are ignored.
+
+## 14.1.0 — Compendium Browser and book importer
+
+### Added
+- **Compendium Browser.** A new **Browse** button in the Actors, Items and Compendium sidebar tabs opens it.
+  - It searches world items and actors and every Item and Actor compendium you can see, including the SIFRP, Sword Chronicle and imported book compendiums.
+  - Filter by All / Items / Actors, type, book and compendium. The search box matches names, rules text and details.
+  - Tag searches narrow the list: `type:weapon`, `book:sifrp`, `cat:martial`, `req:fighting`, `spec:"long blades"`, `quality:reach`, `source:…`, `cost:…`.
+  - Each row shows the stats that matter for its type (weapon specialty, damage and qualities; armor AR/AP/Bulk; benefit category and requirements…) and its source page.
+  - Drag entries onto character sheets, the sidebar or the map. The eye button opens the sheet, and the download button copies a compendium entry into the world.
+- **Book importer.** The importer now opens on a new **Book (PDF)** tab; the old importer is still there as **Text & Files**.
+  - Load a SIFRP rulebook PDF, or a page-model JSON. It finds:
+    - benefits and drawbacks, with their flavour text, categories and requirements;
+    - weapons, combining the weapon table, the cost table and the weapon descriptions;
+    - armor, combining the armor table, armor costs and descriptions;
+    - goods, clothing, trade goods, mounts and vehicles, with prices;
+    - poisons, with their virulence, frequency, toxicity, diagnosis, effects, recovery and price;
+    - stat blocks, both the Narrator chapter's "statistics" blocks and the adventure NPC boxes. These become NPC actors with abilities, specialties, defenses, weapons and armor;
+    - the rules chapters, as journal entries with one page per section.
+  - Tested on *A Song of Ice and Fire Roleplaying: A Game of Thrones Edition*. It finds 118 benefits, 35 drawbacks, 58 weapons, 15 armor, 74 goods, 16 poisons, 69 characters and creatures, and 13 chapters.
+  - The preview lists everything by type. Untick whole types or single entries before importing. A bookmark icon marks entries the system compendiums already have.
+  - Imports go into world compendiums named after the book (one per type, grouped in a Compendium folder), or into world folders. Importing the same book again replaces what it imported before.
+  - Options:
+    - skip entries the system compendiums already have;
+    - give stat block NPCs the full weapon, armor and quality items from the book or the compendiums.
+  - Everything is read in your browser. pdf.js now ships with the system in `lib/pdfjs`, so loading PDFs no longer needs a CDN. OCR in the Text & Files tab still loads Tesseract on demand.
+- **Developer tools** in `tools/book/` run the same reader and parser in Node:
+  - `pdf-model.mjs` makes a page model from a PDF;
+  - `dump-lines.mjs` shows how a book's pages are laid out;
+  - `parse-book.mjs` reports what the importer finds.
+
+### Changed
+- The Text & Files tab's PDF text extraction uses the bundled pdf.js.
+
 ## 14.0.2 — Sword Chronicle content
 
 Adds the content of *Sword Chronicle: Feudal Fantasy Roleplaying* (Green Ronin, 2020), with new item types for ancestries and sorcery.
