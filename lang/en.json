@@ -509,6 +509,443 @@
         "Item": "World items",
         "Actor": "World actors"
       }
+    },
+    "creator": {
+      "title": "Character Creator",
+      "open": "Create Character",
+      "steps": "Steps",
+      "world": "This world",
+      "unnamed": "Unnamed character",
+      "unknownPlayer": "Unknown player",
+      "unsaved": "unsaved changes",
+      "todoTip": "Things still to do",
+      "launcher": "Start a new character, or open a saved draft:",
+      "startNew": "New character",
+      "back": "Back",
+      "next": "Next",
+      "save": "Save to chat",
+      "saveTip": "Puts the draft on a chat card that only you and the GM can see. Open it again from there.",
+      "submit": "Submit to GM",
+      "withdraw": "Take back",
+      "sendBack": "Return with a note",
+      "approve": "Approve and create",
+      "approveAnyway": "Approve anyway",
+      "openActor": "Open character sheet",
+      "owner": "Player",
+      "noOwner": "No player",
+      "read": "Read the full entry",
+      "remove": "Remove",
+      "choose": "Choose",
+      "take": "Take",
+      "raise": "Raise {name}",
+      "lower": "Lower {name}",
+      "nextCost": "Next rank: {n} XP",
+      "fixed": "comes with ancestry",
+      "languages": "Other languages",
+      "startingCoin": "Starting coin (Status test)",
+      "search": "Search",
+      "anySource": "All sources",
+      "anyKind": "All kinds",
+      "refresh": "Reload the compendiums",
+      "showing": "Showing {shown} of {count}. Search to narrow the list.",
+      "count": "{count} found",
+      "unmet": "Also show what I don't qualify for",
+      "nothing": "Nothing here matches. Clear the search, or tick the box to see what you don't qualify for yet.",
+      "requires": "Requires {what}",
+      "missing": "You still need: {what}",
+      "askGm": "Ask the GM: {what}",
+      "needsBlood": "your character's ancestry ({name})",
+      "needAge": "Choose an age in the Concept step first. Age sets how much you have to spend here.",
+      "needAncestry": "Choose an ancestry in the Concept step first.",
+      "notFound": "This entry is no longer in any compendium you can see.",
+      "chooseAbility": "Choose an ability",
+      "noPrice": "no listed price",
+      "priceRange": "{min} to {max}",
+      "priceFixed": "{name}: the price was corrected to match the compendium.",
+      "allBooks": "Show content from both games",
+      "allBooksHint": "Off: only entries from the chosen game, plus homebrew that names no book. On: everything in your compendiums.",
+      "houseTitle": "House",
+      "housePick": "Your house",
+      "houseOwn": "None, or write one in",
+      "houseName": "House name",
+      "statusMax": "Highest Status in the house",
+      "statusMaxTip": "A house sets the highest Status of its members. Picking a house fills this in from its Influence.",
+      "houseInfluence": "Influence {n} allows Status up to {status}.",
+      "portrait": "Choose a portrait",
+      "gmNote": "The GM asks for changes:",
+      "failures": "Could not read: {names}",
+      "stillOpen": "Still to do",
+      "yourWord": "Needs the GM's word",
+      "submitTodo": "There are {n} things still to do. Submit it to the GM anyway?",
+      "sendBackText": "What should the player change? They will see this on the card and in the creator.",
+      "approveText": "Create <strong>{name}</strong> in the Actors tab?",
+      "notSubmitted": "The player has not submitted this draft yet.",
+      "overwrite": {
+        "title": "Saved elsewhere",
+        "text": "Someone else saved this draft after you opened it. Replace their version with yours?"
+      },
+      "close": {
+        "title": "Unsaved changes",
+        "text": "This draft has changes that are not saved to chat.",
+        "discard": "Discard changes",
+        "stay": "Keep editing"
+      },
+      "rules": {
+        "sifrp": "A Song of Ice and Fire Roleplaying",
+        "sifrpHint": "Westeros. Benefits are bought with Destiny Points.",
+        "sc": "Sword Chronicle",
+        "scHint": "Any fantasy world. Adds ancestries with two free benefits, and sorcery.",
+        "count": "{n} entries to choose from",
+        "change": "Change rules",
+        "changeText": "This clears the ancestry, benefits, drawbacks and possessions chosen so far. Everything else stays."
+      },
+      "status": {
+        "draft": "Draft",
+        "review": "Waiting for the GM",
+        "changes": "Changes requested",
+        "created": "Created"
+      },
+      "card": {
+        "open": "Open in Character Creator",
+        "read": "View draft",
+        "todo": "{n} still to do",
+        "ready": "Every step is complete."
+      },
+      "info": {
+        "saved": "The draft is saved to chat.",
+        "submitted": "The draft is with the GM.",
+        "created": "{name} is now in the Actors tab."
+      },
+      "warn": {
+        "gone": "That chat card no longer exists.",
+        "notYours": "Only the player who made this character, or a GM, can open it.",
+        "rolled": "Starting coin is already rolled. Ask the GM to clear it if it has to be rolled again.",
+        "noFiles": "You don't have permission to browse files. The GM can set a portrait when reviewing the character.",
+        "specialtyName": "Give the specialty a name first.",
+        "noDice": "There is no specialty Experience left.",
+        "created": "This character has already been created.",
+        "savedElsewhere": "This draft was saved by someone else. Check it before you go on.",
+        "leftOut": "Not found in any compendium, so left out: {names}",
+        "noActor": "That character is no longer in the Actors tab.",
+        "hidden": "You don't have permission to see that character."
+      },
+      "step": {
+        "house": {
+          "label": "House & Lands",
+          "heading": "House & Lands",
+          "intro": "Pick the rules you are playing by and the house your character serves."
+        },
+        "concept": {
+          "label": "Concept",
+          "heading": "Character Concept",
+          "intro": "Who is your character? Age decides how much you have to spend in the steps that follow. Roll where you can't decide."
+        },
+        "abilities": {
+          "label": "Abilities",
+          "heading": "Abilities",
+          "intro": "Every ability starts at 2. Buy Status first, then spend all of the Experience that is left."
+        },
+        "specialties": {
+          "label": "Specialties",
+          "heading": "Specialties",
+          "intro": "Each bonus die costs 10 Experience. A specialty can't have more bonus dice than the rank of its ability."
+        },
+        "destiny": {
+          "label": "Destiny & Benefits",
+          "heading": "Destiny Points & Benefits",
+          "intro": "Each benefit costs one Destiny Point. Points you keep can save your life in play, so don't spend them all.",
+          "introSc": "Choose two benefits from your ancestry for free. Each further benefit costs one Destiny Point. Points you keep can save your life in play."
+        },
+        "drawbacks": {
+          "label": "Flaws & Drawbacks",
+          "heading": "Flaws & Drawbacks",
+          "intro": "Age leaves its marks. A flaw takes 1D from one ability. Pick drawbacks that suit your vice.",
+          "introSc": "Age leaves its marks, and each age category adds to the ones before it. A flaw takes 1D from one ability. Pick drawbacks that suit your vice."
+        },
+        "sorcery": {
+          "label": "Sorcery",
+          "heading": "Sorcery",
+          "intro": "Your benefits open these Arts and teach you these Works."
+        },
+        "possessions": {
+          "label": "Possessions",
+          "heading": "Starting Possessions",
+          "intro": "Roll a Status test: the result is your starting fund in gold. Spend at least half of it. You keep the rest or give it to your house."
+        },
+        "details": {
+          "label": "Details",
+          "heading": "Finishing Touches",
+          "intro": "Fill in what you know. All of this can wait until play begins."
+        },
+        "review": {
+          "label": "Review",
+          "heading": "Review",
+          "intro": "Check your character, then save it to chat or submit it to the GM. It becomes an Actor once the GM approves it."
+        }
+      },
+      "concept": {
+        "name": "Name",
+        "gender": "Gender",
+        "years": "Age in years",
+        "ancestry": "Ancestry",
+        "ancestryHint": "Choose one ancestry, or two if your character has mixed heritage. Your two free benefits come from them.",
+        "first": "Ancestry",
+        "second": "Second ancestry",
+        "noSecond": "None",
+        "ageCategory": "Age",
+        "ageXp": "ability XP",
+        "ageSpecialty": "specialty XP",
+        "ageDestiny": "Destiny",
+        "status": "Status",
+        "role": "Role",
+        "event": "Background",
+        "eventHint": "What shaped your character? One event is enough; one for each age category past youth is better ({n} for this age).",
+        "addEvent": "Add another event",
+        "goal": "Goal",
+        "goalHint": "What does your character want most?",
+        "motivation": "Motivation",
+        "motivationHint": "Why do they want it? Tie it to the background event.",
+        "virtue": "Virtue",
+        "virtueHint": "Your character at their best.",
+        "vice": "Vice",
+        "viceHint": "Your character at their worst. A drawback can grow out of it."
+      },
+      "age": {
+        "youth": "Youth",
+        "adolescent": "Adolescent",
+        "youngAdult": "Young Adult",
+        "adult": "Adult",
+        "middleAge": "Middle Age",
+        "old": "Old",
+        "veryOld": "Very Old",
+        "venerable": "Venerable",
+        "youthTip": "A child caught up in events. Little training, most Destiny. No drawbacks.",
+        "adolescentTip": "Between chores and duties. No drawbacks.",
+        "youngAdultTip": "Taking on an adult's role. No drawbacks.",
+        "adultTip": "In their prime. Takes one drawback.",
+        "middleAgeTip": "Experienced and settled. Takes at least one flaw of the body.",
+        "oldTip": "Ready to hand over their duties. Takes at least a drawback and a flaw.",
+        "veryOldTip": "An advisor more than a fighter. Takes at least a drawback and two flaws.",
+        "venerableTip": "No Destiny Points left. Takes at least a drawback and three flaws."
+      },
+      "position": {
+        "0": "Lord of the house, heir, spouse",
+        "1": "Banner lord, ward, courtier, advisor",
+        "2": "Ranking household member, landed knight, noble bastard",
+        "3": "Sworn sword, guardsman, squire",
+        "4": "Retainer, hired sword, freeman"
+      },
+      "role": {
+        "any": "Whatever fits the trade",
+        "expert": {
+          "label": "Expert",
+          "text": "Master of a few skills: a scholar, smith, healer or trainer."
+        },
+        "fighter": {
+          "label": "Fighter",
+          "text": "A knight, guard, sellsword or bandit."
+        },
+        "leader": {
+          "label": "Leader",
+          "text": "Commands others and makes the decisions."
+        },
+        "rogue": {
+          "label": "Rogue",
+          "text": "Lives by wits and broad talents, outside the rules."
+        },
+        "schemer": {
+          "label": "Schemer",
+          "text": "Wins with words in the halls of power."
+        },
+        "sorcerer": {
+          "label": "Sorcerer",
+          "text": "Studies the Arts, and pays for it."
+        }
+      },
+      "ability": {
+        "Agility": "Dexterity, reflexes and balance. Part of Combat Defense.",
+        "Animal Handling": "Riding, driving, training and calming animals.",
+        "Athletics": "Strength, running, climbing, swimming. Part of Combat Defense and the damage of many weapons.",
+        "Awareness": "Noticing things and reading people. Part of both Defenses.",
+        "Cunning": "Wits, logic and memory. Part of Intrigue Defense.",
+        "Deception": "Lying, bluffing and disguise.",
+        "Endurance": "Health and hardiness. Health is 3 × Endurance.",
+        "Fighting": "Attacks with hand weapons and bare hands.",
+        "Healing": "Treating injuries and ailments.",
+        "Knowledge": "Learning, research and streetwise lore.",
+        "Language": "The common tongue, spoken and, from rank 3, written.",
+        "Marksmanship": "Attacks with bows, crossbows and thrown weapons.",
+        "Persuasion": "Charming, bargaining, convincing and intimidating.",
+        "Status": "Birth, rank and reputation. Part of Intrigue Defense, and rolled for your starting coin.",
+        "Stealth": "Moving unseen and unheard.",
+        "Survival": "Hunting, tracking and finding the way.",
+        "Thievery": "Locks, sleight of hand and stealing.",
+        "Warfare": "Commanding troops, strategy and tactics.",
+        "Will": "Mental strength. Composure is 3 × Will."
+      },
+      "abilities": {
+        "budget": "{left} of {total} XP left. Highest starting rank: {max} (Status follows the house).",
+        "keyHint": "marks the key abilities of your role.",
+        "key": "Key ability",
+        "languageHint": "Rank 1 in a new language costs 10 XP, rank 2 costs 40, rank 3 costs 70.",
+        "languageName": "Language",
+        "addLanguage": "Learn a language (10 XP)"
+      },
+      "specialties": {
+        "budget": "{left} of {total} XP left.",
+        "own": "Add a specialty of your own",
+        "ownName": "Name, such as Sailing",
+        "ability": "Ability",
+        "add": "Add for 10 XP"
+      },
+      "destiny": {
+        "budget": "{left} Destiny Points left of {start}. Bought benefits: {bought} of {max}.",
+        "voluntary": "Voluntary drawbacks added {n}.",
+        "free": "Ancestry benefits (free)",
+        "freeLeft": "{n} still to choose. Look for the \"Free\" button in the list.",
+        "bought": "Benefits bought with Destiny Points",
+        "none": "None yet. One is worth having.",
+        "takeFree": "Free ({name})",
+        "buy": "Buy for 1 Destiny",
+        "detail": "Your choice, if it asks for one",
+        "detailNeeded": "What it applies to, such as Longsword"
+      },
+      "slot": {
+        "any": "Any one drawback or flaw",
+        "anyMany": "Any {n} drawbacks or flaws ({have} chosen)",
+        "flaw": "A flaw in one of: {list}",
+        "flaws": "A flaw in {n} different abilities of: {list}"
+      },
+      "drawbacks": {
+        "noneNeeded": "Your character is young enough to need none.",
+        "voluntary": "voluntary, +1 Destiny",
+        "detail": "What it applies to, such as fire or a rival's name",
+        "canVolunteer": "You may take more. Each voluntary drawback gives 1 Destiny Point, up to as many drawbacks as you have benefits.",
+        "fullUp": "You have as many drawbacks as benefits, so you can't take more."
+      },
+      "sorcery": {
+        "tradition": "Tradition",
+        "arts": "Arts ({have} of {want})",
+        "works": "Works ({have} of {want})",
+        "artFirst": "Choose an Art first."
+      },
+      "given": {
+        "clothes": "Common Clothes",
+        "boots": "Boots",
+        "dagger": "Dagger",
+        "ring": "Signet Ring"
+      },
+      "gear": {
+        "weapon": "Weapons",
+        "armor": "Armor",
+        "equipment": "Goods & Mounts",
+        "poison": "Poisons"
+      },
+      "possessions": {
+        "roll": "Roll the Status test: {n}d6",
+        "again": "Roll again for Status {n}",
+        "clear": "Clear the roll",
+        "rolled": "starting fund (rolled {dice} at Status {rank})",
+        "spent": "spent, of at least {half}",
+        "left": "left",
+        "invest": "Give to the house ({unit})",
+        "investTip": "Coin given to the house is taken off your purse. Add it to the house's Wealth yourself.",
+        "gmCoin": "Starting fund ({unit}, GM)",
+        "debt": "Debt: everything costs twice as much.",
+        "given": "You also start with: {list}.",
+        "price": "Price ({unit})",
+        "worn": "Worn",
+        "buy": "Buy"
+      },
+      "detail": {
+        "height": "Height",
+        "weight": "Weight",
+        "eyeColor": "Eye color",
+        "hairColor": "Hair color",
+        "mannerisms": "Mannerisms",
+        "distinguishingFeatures": "Distinguishing features",
+        "heraldry": "Heraldry",
+        "motto": "Motto",
+        "allies": "Allies",
+        "enemies": "Enemies",
+        "oaths": "Oaths",
+        "history": "History: birthplace, parents, siblings, and the story so far"
+      },
+      "ledger": {
+        "abilities": "Ability XP left",
+        "specialties": "Specialty XP left",
+        "destiny": "Destiny Points",
+        "money": "Purse"
+      },
+      "stat": {
+        "intrigueDefense": "Intrigue Defense",
+        "composure": "Composure",
+        "combatDefense": "Combat Defense",
+        "health": "Health",
+        "movement": "Movement",
+        "sorceryDefense": "Sorcery Defense",
+        "changed": "{base}, {mod} from qualities",
+        "intrigueDefenseTip": "Awareness + Cunning + Status",
+        "composureTip": "3 × Will",
+        "combatDefenseTip": "Agility + Athletics + Awareness, before shield and armor",
+        "healthTip": "3 × Endurance",
+        "movementTip": "4 yards, +1 for every 2 bonus dice in Run, before Bulk",
+        "sorceryDefenseTip": "Cunning + Endurance + Will"
+      },
+      "review": {
+        "ready": "Every step is complete.",
+        "rest": "All other abilities are at rank 2.",
+        "player": "Player: {name}"
+      },
+      "issue": {
+        "name": "Give your character a name.",
+        "age": "Choose an age.",
+        "ancestry": "Choose an ancestry.",
+        "loneAncestry": "{name} characters can't have a second ancestry.",
+        "event": "Write at least one background event.",
+        "goal": "Choose a goal.",
+        "motivation": "Choose a motivation.",
+        "virtue": "Choose a virtue.",
+        "vice": "Choose a vice.",
+        "xpLeft": "{n} XP still to spend.",
+        "xpOver": "{n} XP too much is spent.",
+        "rankCap": "{name} can't start above {n} at this age.",
+        "statusCap": "The house allows Status {n} at most.",
+        "loweredMany": "Only one ability can be lowered to 1.",
+        "tooLow": "An ability can't be lowered by more than one rank.",
+        "lowered": "{name} is lowered for 50 extra XP. This needs the GM's permission.",
+        "languageName": "Name every language you bought.",
+        "diceCap": "{name} can't have more bonus dice than {ability} ({n}).",
+        "barred": "This ancestry can't learn {name}.",
+        "ownSpecialty": "{name} is a specialty of your own.",
+        "destinyOver": "{n} Destiny Points too many are spent.",
+        "benefitsOver": "You can buy {n} benefits at most at this age.",
+        "ancestryLeft": "Ancestry benefits still to choose: {n}.",
+        "ancestryOver": "You have more than two free ancestry benefits.",
+        "notAncestry": "{name} doesn't belong to your ancestry.",
+        "bothAncestries": "With two ancestries, take one free benefit from each.",
+        "twice": "{name} is taken twice with the same choice.",
+        "detail": "{name}: write down what it applies to.",
+        "requires": "{name} requires {what}.",
+        "askRequires": "{name}: {what}",
+        "permission": "{name}: only one character in the group can have this.",
+        "heritage": "You can have only one Heritage benefit.",
+        "gone": "{name} is no longer in any compendium.",
+        "drawbacksLeft": "Drawbacks or flaws still to choose: {n}.",
+        "moreDrawbacks": "With voluntary drawbacks, you can't have more drawbacks than benefits.",
+        "flawAbility": "Choose an ability for your flaw.",
+        "flawCap": "{name} can take {n} flaws at most.",
+        "artsLeft": "Arts still to choose: {n}.",
+        "artsOver": "You can have {n} Arts at most.",
+        "worksLeft": "Works still to choose: {n}.",
+        "worksOver": "You can have {n} Works at most.",
+        "strayWork": "{name} belongs to an Art you don't know.",
+        "coin": "Roll your starting coin.",
+        "coinStale": "Starting coin was rolled at Status {n}. Roll it again.",
+        "coinOver": "You have spent more than your starting fund.",
+        "coinHalf": "Spend at least half of your starting fund.",
+        "noPrice": "{name} has no listed price."
+      }
     }
   },
   "TYPES": {

@@ -1,13 +1,14 @@
 {
   "name": "chroniclesystem",
-  "version": "14.3.1",
+  "version": "14.3.2",
   "private": true,
   "description": "Chronicle System (Unofficial) for Foundry VTT v14",
   "scripts": {
     "build:sources": "python3 tools/sifrp-data/build.py packs/_source && python3 tools/sword-chronicle/build.py packs/_source",
     "build:packs": "node tools/compile-packs.mjs",
     "build": "npm run build:sources && npm run build:packs",
-    "lint": "eslint module"
+    "lint": "eslint module",
+    "test": "node --test tests/creator-rules.test.mjs"
   },
   "devDependencies": {
     "classic-level": "^2.0.0",
