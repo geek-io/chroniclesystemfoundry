@@ -1,0 +1,216 @@
+{{#*inline "ccBenefit"}}<li><div class="cc-entry"><strong>{{name}}</strong>{{#if fixed}} <small class="cc-tag">{{localize "CS.creator.fixed"}}</small>{{/if}}<p>{{text}}</p>{{#if asks}}<input type="text" data-field="benefits.{{i}}.detail" value="{{detail}}" placeholder="{{#if repeatable}}{{localize "CS.creator.destiny.detailNeeded"}}{{else}}{{localize "CS.creator.destiny.detail"}}{{/if}}" {{disabled locked}}>{{/if}}</div><div class="cc-buttons">{{#unless fixed}}<button type="button" class="cc-icon" data-action="remove" data-list="benefits" data-index="{{i}}" aria-label="{{localize "CS.creator.remove"}}" {{disabled locked}}><i class="ra ra-cancel"></i></button>{{/unless}}<button type="button" class="cc-info" data-action="inspect" data-uuid="{{uuid}}" aria-label="{{localize "CS.creator.read"}}"><i class="ra ra-book"></i></button></div></li>{{/inline}}
+{{#*inline "ccLibraryBar"}}<div class="cc-filters"><input type="search" data-filter="q" data-kind="{{kind}}" value="{{q}}" placeholder="{{localize "CS.creator.search"}}" aria-label="{{localize "CS.creator.search"}}">{{#if cats}}<select data-filter="cat" data-kind="{{kind}}" aria-label="{{localize "CS.creator.anyKind"}}">{{#each cats}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{/if}}<select data-filter="source" data-kind="{{kind}}" aria-label="{{localize "CS.creator.anySource"}}">{{#each sources}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select><button type="button" class="cc-icon" data-action="refresh" data-tooltip="{{localize "CS.creator.refresh"}}" aria-label="{{localize "CS.creator.refresh"}}"><i class="ra ra-cycle"></i></button></div><p class="cc-count">{{#if more}}{{localize "CS.creator.showing" shown=shown count=count}}{{else}}{{localize "CS.creator.count" count=count}}{{/if}}{{#unless gear}}<label class="cc-check"><input type="checkbox" data-filter="unmet" data-kind="{{kind}}" {{checked unmet}}> {{localize "CS.creator.unmet"}}</label>{{/unless}}</p>{{/inline}}
+<div class="cc-root {{#if locked}}locked{{/if}}">
+  <nav class="cc-steps" aria-label="{{localize "CS.creator.steps"}}">
+    {{#each steps}}
+      <button type="button" class="cc-step {{#if active}}active{{/if}} {{#if done}}done{{/if}}" data-action="goto" data-step="{{key}}" data-tooltip="{{label}}" {{#if active}}aria-current="step"{{/if}}>
+        <i class="ra {{icon}}" aria-hidden="true"></i><span>{{label}}</span>{{#if count}}<b data-tooltip="{{localize "CS.creator.todoTip"}}">{{count}}</b>{{/if}}
+      </button>
+    {{/each}}
+  </nav>
+
+  <section class="cc-main">
+    <header class="cc-head"><h2>{{heading}}</h2><p>{{intro}}</p></header>
+    {{#if failures}}<p class="cc-warn">{{localize "CS.creator.failures" names=failures}}</p>{{/if}}
+    {{#if note}}<p class="cc-note"><i class="ra ra-speech-bubble" aria-hidden="true"></i> <span><strong>{{localize "CS.creator.gmNote"}}</strong> {{note}}</span></p>{{/if}}
+    {{#unless is.review}}{{#if errors}}<ul class="cc-issues">{{#each errors}}<li>{{this}}</li>{{/each}}</ul>{{/if}}{{#if warnings}}<ul class="cc-issues ask">{{#each warnings}}<li>{{this}}</li>{{/each}}</ul>{{/if}}{{/unless}}
+    <fieldset class="cc-body" {{#if locked}}data-locked{{/if}}>
+
+    {{#if is.house}}
+      <div class="cc-cards two">
+        {{#each ruleSets}}<button type="button" class="cc-card {{#if selected}}selected{{/if}}" data-action="setRules" data-rules="{{key}}" aria-pressed="{{selected}}"><img src="{{icon}}" alt=""><span><strong>{{label}}</strong><small>{{hint}}</small><em>{{count}}</em></span></button>{{/each}}
+      </div>
+      <label class="cc-check"><input type="checkbox" data-field="allBooks" {{checked d.allBooks}} {{disabled locked}}> <span>{{localize "CS.creator.allBooks"}}<small>{{localize "CS.creator.allBooksHint"}}</small></span></label>
+      <h3>{{localize "CS.creator.houseTitle"}}</h3>
+      <div class="cc-grid">
+        <label>{{localize "CS.creator.housePick"}}
+          <select data-field="house" {{disabled locked}}><option value="">{{localize "CS.creator.houseOwn"}}</option>{{#each houseGroups}}<optgroup label="{{label}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{/each}}</select>
+        </label>
+        {{#if noHouse}}<label>{{localize "CS.creator.houseName"}}<input type="text" data-field="houseName" value="{{d.house.name}}" {{disabled locked}}></label>{{/if}}
+        <label data-tooltip="{{localize "CS.creator.statusMaxTip"}}">{{localize "CS.creator.statusMax"}}<select data-field="statusMax" {{disabled locked}}>{{#each statusCaps}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        {{#if owners}}<label>{{localize "CS.creator.owner"}}<select data-field="owner" {{disabled locked}}>{{#each owners}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
+      </div>
+      {{#if influence}}<p class="cc-hint">{{influence}}</p>{{/if}}
+    {{/if}}
+
+    {{#if is.concept}}
+      <div class="cc-identity">
+        <button type="button" class="cc-portrait" data-action="pickImage" data-tooltip="{{localize "CS.creator.portrait"}}"><img src="{{portrait}}" alt="{{localize "CS.creator.portrait"}}"></button>
+        <div class="cc-grid">
+          <label class="wide">{{localize "CS.creator.concept.name"}}<input type="text" data-field="name" value="{{d.name}}" {{disabled locked}}></label>
+          <label>{{localize "CS.creator.concept.gender"}}<input type="text" data-field="gender" value="{{d.gender}}" {{disabled locked}}></label>
+          <label>{{localize "CS.creator.concept.years"}}<input type="number" min="0" data-field="age" value="{{d.age}}" placeholder="{{ageHint}}" {{disabled locked}}></label>
+        </div>
+      </div>
+
+      {{#if sc}}
+        <h3>{{localize "CS.creator.concept.ancestry"}}</h3>
+        <p class="cc-hint">{{localize "CS.creator.concept.ancestryHint"}}</p>
+        <div class="cc-grid">
+          <label>{{localize "CS.creator.concept.first"}}<select data-field="ancestry.0" {{disabled locked}}>{{#each first}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{#unless lone}}{{#if d.ancestries.[0]}}<label>{{localize "CS.creator.concept.second"}}<select data-field="ancestry.1" {{disabled locked}}>{{#each second}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}{{/unless}}
+        </div>
+        {{#each people}}<div class="cc-about"><strong>{{name}}</strong> <button type="button" class="cc-info" data-action="inspect" data-uuid="{{uuid}}" data-tooltip="{{localize "CS.creator.read"}}" aria-label="{{localize "CS.creator.read"}}"><i class="ra ra-book"></i></button><p>{{text}}</p>{{#if rules}}<p>{{rules}}</p>{{/if}}</div>{{/each}}
+      {{/if}}
+
+      <h3>{{localize "CS.creator.concept.ageCategory"}} <button type="button" class="cc-roll" data-action="roll" data-table="age" {{disabled locked}}><i class="ra ra-perspective-dice-random"></i> 3d6</button></h3>
+      <div class="cc-ages">
+        {{#each ages}}<label class="cc-age {{#if selected}}selected{{/if}}" data-tooltip="{{tip}}"><input type="radio" name="cc-age" value="{{key}}" data-field="ageKey" {{#if selected}}checked{{/if}} {{disabled ../locked}}><strong>{{label}}</strong><small>{{years}}</small>
+          <span><b>{{xp}}</b> {{localize "CS.creator.concept.ageXp"}}</span><span><b>{{specialty}}</b> {{localize "CS.creator.concept.ageSpecialty"}}</span><span><b>{{destiny}}</b> {{localize "CS.creator.concept.ageDestiny"}}</span></label>{{/each}}
+      </div>
+
+      <h3>{{localize "CS.creator.concept.status"}} <button type="button" class="cc-roll" data-action="roll" data-table="status" {{disabled locked}}><i class="ra ra-perspective-dice-random"></i> 2d6</button></h3>
+      <div class="cc-statuses">
+        {{#each statuses}}<label class="{{#if selected}}selected{{/if}}"><input type="radio" name="cc-status" value="{{n}}" data-field="status" {{#if selected}}checked{{/if}} {{disabled ../locked}}><b>{{n}}</b><span>{{example}}</span><small>{{cost}} XP</small></label>{{/each}}
+      </div>
+
+      <h3>{{localize "CS.creator.concept.role"}}</h3>
+      <div class="cc-cards">
+        {{#each roles}}<button type="button" class="cc-card {{#if selected}}selected{{/if}}" data-action="role" data-role="{{key}}" aria-pressed="{{selected}}" {{disabled ../locked}}><img src="{{icon}}" alt=""><span><strong>{{label}}</strong><small>{{text}}</small><em>{{abilities}}</em></span></button>{{/each}}
+      </div>
+
+      <h3>{{localize "CS.creator.concept.event"}}</h3>
+      <p class="cc-hint">{{eventHint}}</p>
+      <datalist id="cc-events-{{d.rules}}">{{#each eventChoices}}<option value="{{this}}"></option>{{/each}}</datalist>
+      {{#each events}}<div class="cc-line"><input type="text" list="cc-events-{{../d.rules}}" data-field="events.{{i}}" value="{{text}}" aria-label="{{localize "CS.creator.concept.event"}}" {{disabled ../locked}}><button type="button" class="cc-roll" data-action="roll" data-table="event" data-index="{{i}}" {{disabled ../locked}}><i class="ra ra-perspective-dice-random"></i> 2d6</button>{{#unless only}}<button type="button" class="cc-icon" data-action="removeEvent" data-index="{{i}}" aria-label="{{localize "CS.creator.remove"}}" {{disabled ../locked}}><i class="ra ra-cancel"></i></button>{{/unless}}</div>{{/each}}
+      <button type="button" class="cc-more" data-action="addEvent" {{disabled locked}}>{{localize "CS.creator.concept.addEvent"}}</button>
+
+      <div class="cc-traits">
+        {{#each traits}}<div data-tooltip="{{hint}}"><label>{{label}}<input type="text" list="cc-{{name}}" data-field="{{name}}" value="{{value}}" {{disabled ../locked}}></label><button type="button" class="cc-roll" data-action="roll" data-table="{{name}}" {{disabled ../locked}}><i class="ra ra-perspective-dice-random"></i> 2d6</button><datalist id="cc-{{name}}">{{#each choices}}<option value="{{this}}"></option>{{/each}}</datalist></div>{{/each}}
+      </div>
+    {{/if}}
+
+    {{#if is.abilities}}
+      {{#if noAge}}<p class="cc-empty">{{localize "CS.creator.needAge"}}</p>{{/if}}
+      <p class="cc-budget {{#if over}}over{{/if}}">{{localize "CS.creator.abilities.budget" left=budget.left total=budget.total max=budget.max}}</p>
+      {{#if hasRole}}<p class="cc-hint"><i class="ra ra-crown cc-key"></i> {{localize "CS.creator.abilities.keyHint"}}</p>{{/if}}
+      <ol class="cc-abilities">
+        {{#each rows}}<li class="{{#if status}}first{{/if}} {{#if lowered}}lowered{{/if}}">
+          <span class="cc-abname" data-tooltip="{{tip}}">{{#if key}}<i class="ra ra-crown cc-key" aria-label="{{localize "CS.creator.abilities.key"}}"></i>{{/if}}{{name}}</span>
+          <span class="cc-pips" aria-hidden="true">{{#each pips}}<i class="{{#if on}}on{{/if}} {{#if cap}}cap{{/if}}"></i>{{/each}}</span>
+          <button type="button" class="cc-stepper" data-action="rank" data-ability="{{name}}" data-dir="-1" aria-label="{{localize "CS.creator.lower" name=name}}" {{disabled (not down)}}>–</button><b class="cc-rank">{{rank}}</b>
+          <button type="button" class="cc-stepper" data-action="rank" data-ability="{{name}}" data-dir="1" aria-label="{{localize "CS.creator.raise" name=name}}" data-tooltip="{{localize "CS.creator.nextCost" n=next}}" {{disabled (not up)}}>+</button>
+          <small>{{cost}} XP</small></li>{{/each}}
+      </ol>
+      <h3>{{localize "CS.creator.languages"}}</h3>
+      <p class="cc-hint">{{localize "CS.creator.abilities.languageHint"}}</p>
+      {{#each languages}}<div class="cc-line cc-language"><input type="text" data-field="languages.{{i}}" value="{{name}}" placeholder="{{localize "CS.creator.abilities.languageName"}}" {{disabled ../locked}}><button type="button" class="cc-stepper" data-action="languageRank" data-index="{{i}}" data-dir="-1" aria-label="{{localize "CS.creator.lower" name=name}}" {{disabled (not down)}}>–</button><b class="cc-rank">{{rank}}</b><button type="button" class="cc-stepper" data-action="languageRank" data-index="{{i}}" data-dir="1" aria-label="{{localize "CS.creator.raise" name=name}}" {{disabled (not up)}}>+</button><small>{{cost}} XP</small><button type="button" class="cc-icon" data-action="removeLanguage" data-index="{{i}}" aria-label="{{localize "CS.creator.remove"}}" {{disabled ../locked}}><i class="ra ra-cancel"></i></button></div>{{/each}}
+      <button type="button" class="cc-more" data-action="addLanguage" {{disabled (not canLearn)}}>{{localize "CS.creator.abilities.addLanguage"}}</button>
+    {{/if}}
+
+    {{#if is.specialties}}
+      {{#if noAge}}<p class="cc-empty">{{localize "CS.creator.needAge"}}</p>{{/if}}
+      <p class="cc-budget {{#if over}}over{{/if}}">{{localize "CS.creator.specialties.budget" left=budget.left total=budget.total}}</p>
+      <div class="cc-specialties">
+        {{#each groups}}<section class="{{#if key}}key{{/if}}"><h4 data-tooltip="{{tip}}">{{#if key}}<i class="ra ra-crown cc-key"></i> {{/if}}{{ability}} <b>{{rank}}</b></h4>
+          {{#each rows}}<div class="{{#if dice}}has{{/if}}"><span>{{name}}</span><button type="button" class="cc-stepper" data-action="dice" data-id="{{id}}" data-dir="-1" aria-label="{{localize "CS.creator.lower" name=name}}" {{disabled (not down)}}>–</button><b>{{dice}}B</b><button type="button" class="cc-stepper" data-action="dice" data-id="{{id}}" data-dir="1" aria-label="{{localize "CS.creator.raise" name=name}}" {{disabled (not up)}}>+</button></div>{{/each}}
+        </section>{{/each}}
+      </div>
+      <h3>{{localize "CS.creator.specialties.own"}}</h3>
+      <div class="cc-line cc-own"><select aria-label="{{localize "CS.creator.specialties.ability"}}" {{disabled locked}}>{{#each abilityChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select><input type="text" placeholder="{{localize "CS.creator.specialties.ownName"}}" {{disabled locked}}><button type="button" class="cc-more" data-action="addSpecialty" {{disabled locked}}>{{localize "CS.creator.specialties.add"}}</button></div>
+    {{/if}}
+
+    {{#if is.destiny}}
+      {{#if noAge}}<p class="cc-empty">{{localize "CS.creator.needAge"}}</p>{{/if}}
+      {{#if needAncestry}}<p class="cc-empty">{{localize "CS.creator.needAncestry"}}</p>{{/if}}
+      <p class="cc-budget {{#if over}}over{{/if}}">{{localize "CS.creator.destiny.budget" left=budget.left start=budget.start bought=budget.bought max=budget.max}}{{#if budget.voluntary}} {{localize "CS.creator.destiny.voluntary" n=budget.voluntary}}{{/if}}</p>
+      {{#if sc}}<h3>{{localize "CS.creator.destiny.free"}}</h3>{{#if ancestryLeft}}<p class="cc-hint">{{localize "CS.creator.destiny.freeLeft" n=ancestryLeft}}</p>{{/if}}<ul class="cc-chosen">{{#each free}}{{> ccBenefit locked=../locked}}{{/each}}</ul><h3>{{localize "CS.creator.destiny.bought"}}</h3>{{/if}}
+      <ul class="cc-chosen">{{#each bought}}{{> ccBenefit locked=../locked}}{{/each}}</ul>
+      {{#unless bought}}<p class="cc-hint">{{localize "CS.creator.destiny.none"}}</p>{{/unless}}
+      {{#unless locked}}{{#with library}}{{> ccLibraryBar}}
+        <ul class="cc-library">
+          {{#each rows}}<li class="{{#if blocked}}blocked{{/if}}"><div class="cc-entry"><strong>{{name}}</strong> <small>{{categories}}</small>{{#if requirements}}<small>{{localize "CS.creator.requires" what=requirements}}</small>{{/if}}<p data-tooltip-text="{{text}}">{{short}}</p>{{#if why}}<em>{{localize "CS.creator.missing" what=why}}</em>{{/if}}{{#if ask}}<em>{{localize "CS.creator.askGm" what=ask}}</em>{{/if}}</div>
+            <div class="cc-buttons">{{#if free}}<button type="button" data-action="add" data-kind="ancestry" data-uuid="{{uuid}}">{{localize "CS.creator.destiny.takeFree" name=free}}</button>{{/if}}{{#unless blocked}}<button type="button" data-action="add" data-kind="benefit" data-uuid="{{uuid}}" {{disabled (not buy)}}>{{localize "CS.creator.destiny.buy"}}</button>{{/unless}}<button type="button" class="cc-info" data-action="inspect" data-uuid="{{uuid}}" data-tooltip="{{localize "CS.creator.read"}}" aria-label="{{localize "CS.creator.read"}}"><i class="ra ra-book"></i></button></div></li>
+          {{else}}<li class="cc-empty">{{localize "CS.creator.nothing"}}</li>{{/each}}
+        </ul>{{/with}}{{/unless}}
+    {{/if}}
+
+    {{#if is.drawbacks}}
+      {{#if noAge}}<p class="cc-empty">{{localize "CS.creator.needAge"}}</p>{{else}}
+      {{#if slots}}<ul class="cc-slots">{{#each slots}}<li class="{{#if met}}met{{/if}}"><i class="ra {{#if met}}ra-crown{{else}}ra-bleeding-hearts{{/if}}"></i> {{text}}</li>{{/each}}</ul>{{else}}<p class="cc-budget">{{localize "CS.creator.drawbacks.noneNeeded"}}</p>{{/if}}{{/if}}
+      <ul class="cc-chosen">
+        {{#each chosen}}<li><div class="cc-entry"><strong>{{name}}</strong>{{#if extra}} <small class="cc-tag">{{localize "CS.creator.drawbacks.voluntary"}}</small>{{/if}}{{#if fixed}} <small class="cc-tag">{{localize "CS.creator.fixed"}}</small>{{/if}}<p>{{text}}</p>
+          {{#if flaw}}<select data-field="drawbacks.{{i}}.ability" aria-label="{{localize "CS.creator.chooseAbility"}}" {{disabled ../locked}}>{{#each abilities}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}{{#if asks}}<input type="text" data-field="drawbacks.{{i}}.detail" value="{{detail}}" placeholder="{{localize "CS.creator.drawbacks.detail"}}" {{disabled ../locked}}>{{/if}}{{/if}}</div>
+          <div class="cc-buttons">{{#unless fixed}}<button type="button" class="cc-icon" data-action="remove" data-list="drawbacks" data-index="{{i}}" aria-label="{{localize "CS.creator.remove"}}" {{disabled ../locked}}><i class="ra ra-cancel"></i></button>{{/unless}}<button type="button" class="cc-info" data-action="inspect" data-uuid="{{uuid}}" aria-label="{{localize "CS.creator.read"}}"><i class="ra ra-book"></i></button></div></li>{{/each}}
+      </ul>
+      {{#if canVolunteer}}<p class="cc-hint">{{localize "CS.creator.drawbacks.canVolunteer"}}</p>{{/if}}{{#if fullUp}}<p class="cc-hint">{{localize "CS.creator.drawbacks.fullUp"}}</p>{{/if}}
+      {{#unless locked}}{{#with library}}{{> ccLibraryBar}}
+        <ul class="cc-library">
+          {{#each rows}}<li class="{{#if blocked}}blocked{{/if}}"><div class="cc-entry"><strong>{{name}}</strong>{{#if requirements}} <small>{{localize "CS.creator.requires" what=requirements}}</small>{{/if}}<p data-tooltip-text="{{text}}">{{short}}</p>{{#if why}}<em>{{localize "CS.creator.missing" what=why}}</em>{{/if}}{{#if ask}}<em>{{localize "CS.creator.askGm" what=ask}}</em>{{/if}}</div>
+            <div class="cc-buttons"><button type="button" data-action="add" data-kind="drawback" data-uuid="{{uuid}}" {{disabled (not take)}}>{{localize "CS.creator.take"}}</button><button type="button" class="cc-info" data-action="inspect" data-uuid="{{uuid}}" data-tooltip="{{localize "CS.creator.read"}}" aria-label="{{localize "CS.creator.read"}}"><i class="ra ra-book"></i></button></div></li>
+          {{else}}<li class="cc-empty">{{localize "CS.creator.nothing"}}</li>{{/each}}
+        </ul>{{/with}}{{/unless}}
+    {{/if}}
+
+    {{#if is.sorcery}}
+      <label class="cc-wide">{{localize "CS.creator.sorcery.tradition"}}<select data-field="tradition" {{disabled locked}}>{{#each traditions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      {{#if tradition}}<p class="cc-hint">{{tradition}}</p>{{/if}}
+      <h3>{{localize "CS.creator.sorcery.arts" have=artsHave want=grants.arts}}</h3>
+      <ul class="cc-library plain">{{#each arts}}<li class="{{#if selected}}picked{{/if}}"><div class="cc-entry"><strong>{{name}}</strong><p data-tooltip-text="{{text}}">{{short}}</p></div><div class="cc-buttons">{{#if selected}}<button type="button" data-action="remove" data-list="arts" data-index="{{i}}" {{disabled ../locked}}>{{localize "CS.creator.remove"}}</button>{{else}}<button type="button" data-action="add" data-kind="art" data-uuid="{{uuid}}" {{disabled (not open)}}>{{localize "CS.creator.choose"}}</button>{{/if}}<button type="button" class="cc-info" data-action="inspect" data-uuid="{{uuid}}" aria-label="{{localize "CS.creator.read"}}"><i class="ra ra-book"></i></button></div></li>{{/each}}</ul>
+      <h3>{{localize "CS.creator.sorcery.works" have=worksHave want=grants.works}}</h3>
+      <ul class="cc-library plain">{{#each works}}<li class="{{#if selected}}picked{{/if}}"><div class="cc-entry"><strong>{{name}}</strong> <small>{{facts}}</small><p data-tooltip-text="{{text}}">{{short}}</p></div><div class="cc-buttons">{{#if selected}}<button type="button" data-action="remove" data-list="works" data-index="{{i}}" {{disabled ../locked}}>{{localize "CS.creator.remove"}}</button>{{else}}<button type="button" data-action="add" data-kind="work" data-uuid="{{uuid}}" {{disabled (not open)}}>{{localize "CS.creator.choose"}}</button>{{/if}}<button type="button" class="cc-info" data-action="inspect" data-uuid="{{uuid}}" aria-label="{{localize "CS.creator.read"}}"><i class="ra ra-book"></i></button></div></li>{{else}}<li class="cc-empty">{{localize "CS.creator.sorcery.artFirst"}}</li>{{/each}}</ul>
+    {{/if}}
+
+    {{#if is.possessions}}
+      {{#if coin}}
+        <div class="cc-purse {{#if coin.over}}over{{/if}}"><div><strong>{{coin.text}}</strong><small>{{localize "CS.creator.possessions.rolled" dice=coin.dice rank=coin.rank}}</small></div><div><strong>{{coin.spent}}</strong><small>{{localize "CS.creator.possessions.spent" half=coin.half}}</small></div><div><strong>{{coin.left}}</strong><small>{{localize "CS.creator.possessions.left"}}</small></div>
+          <span class="cc-bar" aria-hidden="true"><i style="width:{{coin.pct}}%"></i><u></u></span></div>
+        <div class="cc-grid">
+          <label data-tooltip="{{localize "CS.creator.possessions.investTip"}}">{{localize "CS.creator.possessions.invest" unit=goldUnit}}<input type="number" min="0" data-field="invest" value="{{d.invest}}" {{disabled locked}}></label>
+          {{#if isGM}}<label>{{localize "CS.creator.possessions.gmCoin" unit=goldUnit}}<input type="number" min="1" data-field="coin" value="{{coin.total}}" {{disabled locked}}></label>{{/if}}
+        </div>
+        {{#if coin.stale}}<button type="button" class="cc-more" data-action="roll" data-table="coin" {{disabled locked}}><i class="ra ra-perspective-dice-random"></i> {{localize "CS.creator.possessions.again" n=status}}</button>{{/if}}{{#if isGM}}<button type="button" class="cc-more" data-action="clearCoin" {{disabled locked}}>{{localize "CS.creator.possessions.clear"}}</button>{{/if}}
+      {{else}}
+        <button type="button" class="cc-big" data-action="roll" data-table="coin" {{disabled locked}}><i class="ra ra-perspective-dice-random"></i> {{localize "CS.creator.possessions.roll" n=status}}{{#if head}} + 2{{/if}}</button>
+      {{/if}}
+      {{#if debt}}<p class="cc-warn">{{localize "CS.creator.possessions.debt"}}</p>{{/if}}
+      <p class="cc-hint">{{localize "CS.creator.possessions.given" list=given}}</p>
+      <ul class="cc-chosen">{{#each gear}}<li><div class="cc-entry"><strong>{{name}}</strong> <small>{{facts}}</small>{{#if range}} <small>{{range}}</small>{{/if}}
+          <div class="cc-gearline">{{#if open}}<label>{{localize "CS.creator.possessions.price" unit=../unit}} <input type="number" min="0" step="any" data-field="gear.{{i}}.price" value="{{silver}}" {{disabled ../locked}}></label>{{/if}}{{#if armor}}<label class="cc-check"><input type="checkbox" data-field="gear.{{i}}.equipped" {{checked equipped}} {{disabled ../locked}}> {{localize "CS.creator.possessions.worn"}}</label>{{/if}}</div></div>
+          <div class="cc-buttons"><button type="button" class="cc-stepper" data-action="quantity" data-index="{{i}}" data-dir="-1" aria-label="{{localize "CS.creator.lower" name=name}}" {{disabled ../locked}}>–</button><b>{{qty}}</b><button type="button" class="cc-stepper" data-action="quantity" data-index="{{i}}" data-dir="1" aria-label="{{localize "CS.creator.raise" name=name}}" {{disabled ../locked}}>+</button><span class="cc-price">{{total}}</span><button type="button" class="cc-icon" data-action="remove" data-list="gear" data-index="{{i}}" aria-label="{{localize "CS.creator.remove"}}" {{disabled ../locked}}><i class="ra ra-cancel"></i></button></div></li>{{/each}}</ul>
+      {{#unless locked}}{{#with library}}
+        <div class="cc-tabs">{{#each tabs}}<label class="{{#if active}}active{{/if}}"><input type="radio" name="cc-gear" value="{{key}}" data-filter="cat" data-kind="gear" {{#if active}}checked{{/if}}>{{label}}</label>{{/each}}</div>{{> ccLibraryBar gear=true}}
+        <ul class="cc-library">{{#each rows}}<li class="{{#if dear}}dear{{/if}}"><div class="cc-entry"><strong>{{name}}</strong>{{#if facts}} <small>{{facts}}</small>{{/if}}{{#if short}}<p data-tooltip-text="{{text}}">{{short}}</p>{{/if}}</div><div class="cc-buttons"><span class="cc-price">{{priceText}}</span><button type="button" data-action="add" data-kind="gear" data-uuid="{{uuid}}" {{disabled (not buy)}}>{{localize "CS.creator.possessions.buy"}}</button><button type="button" class="cc-info" data-action="inspect" data-uuid="{{uuid}}" data-tooltip="{{localize "CS.creator.read"}}" aria-label="{{localize "CS.creator.read"}}"><i class="ra ra-book"></i></button></div></li>{{else}}<li class="cc-empty">{{localize "CS.creator.nothing"}}</li>{{/each}}</ul>{{/with}}{{/unless}}
+    {{/if}}
+
+    {{#if is.details}}
+      <div class="cc-grid">{{#each lines}}<label>{{label}}<input type="text" data-field="{{name}}" value="{{value}}" {{disabled ../locked}}></label>{{/each}}</div>
+      <div class="cc-grid three">{{#each areas}}<label>{{label}}<textarea rows="4" data-field="{{name}}" {{disabled ../locked}}>{{value}}</textarea></label>{{/each}}</div>
+      <label class="cc-wide">{{history.label}}<textarea rows="9" data-field="{{history.name}}" {{disabled locked}}>{{history.value}}</textarea></label>
+    {{/if}}
+
+    {{#if is.review}}
+      {{#if clean}}<p class="cc-ready"><i class="ra ra-crown"></i> {{localize "CS.creator.review.ready"}}</p>{{/if}}
+      {{#if problems}}<h3>{{localize "CS.creator.stillOpen"}}</h3><ul class="cc-problems">{{#each problems}}<li><button type="button" data-action="goto" data-step="{{key}}">{{label}}</button><ul>{{#each items}}<li>{{this}}</li>{{/each}}</ul></li>{{/each}}</ul>{{/if}}
+      {{#if asks}}<h3>{{localize "CS.creator.yourWord"}}</h3><ul class="cc-problems ask">{{#each asks}}<li><button type="button" data-action="goto" data-step="{{key}}">{{label}}</button><ul>{{#each items}}<li>{{this}}</li>{{/each}}</ul></li>{{/each}}</ul>{{/if}}
+      <h3>{{localize "CS.creator.step.abilities.label"}}</h3>
+      <ul class="cc-summary">{{#each abilities}}<li><strong>{{name}} {{rank}}</strong> {{specs}}</li>{{/each}}</ul><p class="cc-hint">{{localize "CS.creator.review.rest"}}</p>
+      <dl class="cc-sheet">{{#each sheet}}<dt>{{label}}</dt><dd>{{value}}</dd>{{/each}}</dl>
+      <p class="cc-hint">{{localize "CS.creator.review.player" name=ownerName}}</p>
+    {{/if}}
+    </fieldset>
+  </section>
+
+  <aside class="cc-ledger">
+    {{#with ledger}}
+      <img src="{{portrait}}" alt=""><h3>{{name}}</h3>{{#if line}}<p>{{line}}</p>{{/if}}{{#if roles}}<p><em>{{roles}}</em></p>{{/if}}
+      {{#each meters}}<div class="cc-meter {{#if over}}over{{/if}} {{#if done}}done{{/if}}"><span>{{label}}</span><b>{{left}}</b><span class="cc-bar" aria-hidden="true"><i style="width:{{pct}}%"></i></span></div>{{/each}}
+      {{#if destiny}}<div class="cc-meter plain {{#if destinyOver}}over{{/if}}"><span>{{localize "CS.creator.ledger.destiny"}}</span><b>{{destiny.left}}</b></div>{{/if}}
+      {{#if money}}<div class="cc-meter plain {{#if money.over}}over{{/if}}"><span>{{localize "CS.creator.ledger.money"}}</span><b>{{money.left}}</b></div>{{/if}}
+      <dl>{{#each stats}}<div data-tooltip="{{tip}}"><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>
+    {{/with}}
+  </aside>
+
+  <footer class="cc-foot">
+    <span class="cc-status {{status}}"><i class="ra {{statusIcon}}"></i> {{statusLabel}}{{#if dirty}}, {{localize "CS.creator.unsaved"}}{{/if}}</span>
+    <button type="button" data-action="turn" data-dir="-1" {{disabled (not hasBack)}}>{{localize "CS.creator.back"}}</button>
+    <button type="button" class="{{#if hasNext}}cc-primary{{/if}}" data-action="turn" data-dir="1" {{disabled (not hasNext)}}>{{localize "CS.creator.next"}}</button>
+    <span class="cc-gap"></span>
+    {{#if canEdit}}<button type="button" data-action="save" data-tooltip="{{localize "CS.creator.saveTip"}}"><i class="ra ra-quill-ink"></i> {{localize "CS.creator.save"}}</button>{{/if}}
+    {{#if can.submit}}<button type="button" class="{{#if is.review}}cc-primary{{/if}}" data-action="submitDraft"><i class="ra ra-horn-call"></i> {{localize "CS.creator.submit"}}</button>{{/if}}
+    {{#if can.withdraw}}<button type="button" data-action="withdraw">{{localize "CS.creator.withdraw"}}</button>{{/if}}
+    {{#if can.sendBack}}<button type="button" data-action="sendBack"><i class="ra ra-cycle"></i> {{localize "CS.creator.sendBack"}}</button>{{/if}}
+    {{#if can.approve}}<button type="button" class="{{#if is.review}}cc-primary{{/if}}" data-action="approve"><i class="ra ra-crown"></i> {{localize "CS.creator.approve"}}</button>{{/if}}
+    {{#if can.actor}}<button type="button" class="cc-primary" data-action="openActor">{{localize "CS.creator.openActor"}}</button>{{/if}}
+  </footer>
+</div>

@@ -1,0 +1,8 @@
+<div class="chroniclesystem cc-chat {{status}}">
+  <header><img src="{{img}}" alt=""><div><h3>{{name}}</h3>{{#if line}}<p>{{line}}</p>{{/if}}<p>{{#if house}}{{house}} · {{/if}}{{rules}}</p></div></header>
+  <p class="cc-status {{status}}"><i class="ra {{statusIcon}}"></i> {{statusLabel}} · {{owner}}</p>
+  {{#if note}}<blockquote>{{note}}</blockquote>{{/if}}
+  {{#if todo}}<p class="{{#if errors}}cc-todo{{/if}}">{{todo}}</p>{{/if}}
+  <button type="button" data-cs-creator="open">{{#if created}}{{localize "CS.creator.card.read"}}{{else}}{{localize "CS.creator.card.open"}}{{/if}}</button>
+  {{#if created}}<button type="button" data-cs-creator="actor">{{localize "CS.creator.openActor"}}</button>{{/if}}
+</div>

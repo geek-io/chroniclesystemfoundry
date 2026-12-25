@@ -1,5 +1,23 @@
 # Change Log
 
+## 14.3.2
+
+**Character Creator**
+- New **Create Character** button in the Actors tab. It walks you through character creation step by step: House & Lands, Concept, Abilities, Specialties, Destiny & Benefits, Flaws & Drawbacks, Possessions, Details and Review.
+- Plays by the rules of A Song of Ice and Fire Roleplaying or Sword Chronicle. Sword Chronicle adds ancestries (mixed heritage and kurgulan too), the two free ancestry benefits, and sorcery when a benefit opens it.
+- Uses everything in your compendiums: the system's own, books you have imported, module compendiums, and Items and Houses in the world. If the same entry is in several places, you see it once, with its fullest text.
+- Shows only the benefits and drawbacks your character qualifies for. Tick a box to see the others and what they need.
+- Age sets your Experience, Destiny Points and required drawbacks. Running totals and the derived statistics stay in view.
+- Roll for age, Status, background, goal, motivation, virtue, vice and starting coin. Every roll goes to chat.
+- Buy your gear with your starting coin at compendium prices.
+
+**Saving and GM approval**
+- Nothing is saved until you press **Save to chat**. The draft goes on a chat card that only you and the GM can see, and either of you can open it again from there.
+- Submit the draft when it's ready. The GM can return it with a note, or approve it. It becomes an Actor, owned by its player, only when the GM approves.
+- Approved characters arrive complete: all 19 abilities with specialties, benefits, drawbacks, gear, coin and Destiny Points. Lasting bonuses such as Tough or a flaw in Agility are filled in on the statistics.
+
+The Character Creator works in light and dark. Its icons come from RPG-Awesome and game-icons.net (see Credits in the README).
+
 ## 14.3.1
 
 **Importer: more books**

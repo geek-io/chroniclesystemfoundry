@@ -62,3 +62,7 @@ the following macro rolls the given test for all tokens that are selected in the
         })
 ## Credits
 Although, for now, I'm making the system myself, I've been looking for a lot of inspiration (sometimes I've even copied it, sorry for that) in other existing systems, like **Cyberpunk Red Core**, **Burning Wheel** and **GURPS 4th Ed Game Aid**
+
+Icons:
+- **[RPG-Awesome](https://github.com/nagoshiashumari/Rpg-Awesome)** by Daniela Howe and Ivan Montiel, under the BSD 2-Clause "Simplified" License ([LICENSES/BSD-2-Clause-RPG-Awesome.md](LICENSES/BSD-2-Clause-RPG-Awesome.md)). Its README also offers the font under the SIL OFL 1.1 ([LICENSES/OFL-1.1.txt](LICENSES/OFL-1.1.txt)) and the CSS under the MIT License.
+- **[game-icons.net](https://game-icons.net/)** icons made by Lorc, Delapouite, DarkZaitzev and Skoll, under the Creative Commons Attribution 3.0 license ([LICENSES/CC-BY-3.0.txt](LICENSES/CC-BY-3.0.txt)). Each icon and its author is listed in [assets/icons/game-icons/ATTRIBUTION.md](assets/icons/game-icons/ATTRIBUTION.md).

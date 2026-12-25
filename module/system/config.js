@@ -3,6 +3,7 @@
  */
 import {preloadHandlebarsTemplates} from "./preloadTemplates.js";
 import {CSCompendiumBrowser, openCompendiumBrowser} from "../browser/browser-app.js";
+import {openCharacterCreator, registerCharacterCreator} from "../creator/creator-app.js";
 import {registerCustomHelpers} from "./handlebarsHelpers.js";
 import actorConstructor from "../actors/actorConstructor.js";
 import itemConstructor from "../items/itemConstructor.js";
@@ -74,6 +75,7 @@ Hooks.once("init", async function () {
     });
 
     registerSystemSettings();
+    registerCharacterCreator();
 
     // Public API for macros and modules.
     game.chroniclesystem = {
@@ -82,7 +84,8 @@ Hooks.once("init", async function () {
         parsers: Parsers,
         openImporter: (options) => new CSImporter(options).render({force: true}),
         browser: CSCompendiumBrowser,
-        openBrowser: openCompendiumBrowser
+        openBrowser: openCompendiumBrowser,
+        openCharacterCreator
     };
 
     await preloadHandlebarsTemplates();
@@ -92,7 +95,7 @@ Hooks.once("ready", async () => {
     await migrateData();
 });
 
-// Compendium Browser and Importer buttons in the Actors, Items and Compendium sidebar tabs.
+// Character Creator, Compendium Browser and Importer buttons in the Actors, Items and Compendium sidebar tabs.
 Hooks.on("renderActorDirectory", (app, html) => addSidebarButtons(html, "Actor"));
 Hooks.on("renderItemDirectory", (app, html) => addSidebarButtons(html, "Item"));
 Hooks.on("renderCompendiumDirectory", (app, html) => addSidebarButtons(html, ""));
@@ -106,10 +109,11 @@ function addSidebarButtons(html, docName) {
         const button = document.createElement("button");
         button.type = "button";
         button.classList.add(cls);
-        button.innerHTML = `<i class="fa-solid ${icon}"></i> ${game.i18n.localize(label)}`;
+        button.innerHTML = `<i class="${icon}"></i> ${game.i18n.localize(label)}`;
         button.addEventListener("click", onClick);
         actions.append(button);
     };
-    add("cs-open-browser", "fa-book-atlas", "CS.browser.open", () => openCompendiumBrowser({docName}));
-    if (game.user.isGM || game.user.can("ACTOR_CREATE")) add("cs-open-importer", "fa-file-import", "CS.importer.open", () => game.chroniclesystem.openImporter());
+    if (docName === "Actor") add("cs-open-creator", "ra ra-quill-ink", "CS.creator.open", () => openCharacterCreator());
+    add("cs-open-browser", "fa-solid fa-book-atlas", "CS.browser.open", () => openCompendiumBrowser({docName}));
+    if (game.user.isGM || game.user.can("ACTOR_CREATE")) add("cs-open-importer", "fa-solid fa-file-import", "CS.importer.open", () => game.chroniclesystem.openImporter());
 }
